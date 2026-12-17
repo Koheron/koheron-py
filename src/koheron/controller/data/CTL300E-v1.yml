@@ -1,0 +1,169 @@
+id: ctl300e_v1
+firmware_revision: v1.0-rc56
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- tecerr
+- model
+- serial
+- tboard
+- userdata
+- command: version
+  description: Firmware version
+  type: R
+  unit: null
+  default: v0.2
+  min: null
+  max: null
+- save
+- command: ain
+  description: "Analog input voltage"
+  unit: V
+  retry_safe: true
+  type: R
+  format: f
+- command: bsel
+  description: "Status of the laser bias selection pin"
+  retry_safe: true
+  type: R
+  format: u
+  flags:
+  - boolean
+  min: '0'
+  max: '1'
+- command: ibus
+  description: "Input supply current"
+  unit: A
+  retry_safe: true
+  type: R
+  format: f
+- command: ila0
+  description: "Laser current channel 0"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: ila1
+  description: "Laser current channel 1"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: ilaser
+  description: "Laser current"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: ilmax
+- command: ilmax
+  description: "Software Current Limit"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '2000.0'
+- ilmon
+- iphd
+- ipmin
+- itec
+- kprop
+- lason
+- lckon
+- lcksts
+- ldelay
+- ntccal
+- command: rtact
+  description: "Sensor resistance"
+  unit: Ω
+  retry_safe: true
+  type: R
+  format: f
+- rtmax
+- rtmin
+- rtset
+- tact
+- tder
+- tdithon
+- tecfs
+- tecon
+- command: tilim
+  description: "TEC current limit"
+  unit: A
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.25'
+  max: '2.5'
+- tint
+- command: tjunc
+  description: "Driver junction temperature"
+  unit: °C
+  retry_safe: true
+  type: R
+  format: f
+  max: '113.0'
+- tmax
+- tmin
+- tmodgain
+- tprot
+- tset
+- command: vbus
+  description: "Input supply voltage"
+  unit: V
+  retry_safe: true
+  type: R
+  format: f
+- vlaser
+- vldauto
+- vldrop
+- command: vlmax
+  description: "Max laser voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '4.0'
+- vlmin
+- vrsense
+- vslaser
+- command: vslmon
+  description: "Monitored laser supply voltage"
+  unit: V
+  retry_safe: true
+  type: R
+  format: f
+- command: vstec
+  description: "VSTEC voltage"
+  unit: V
+  retry_safe: true
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '1.14'
+  max: '5.173'
+- vtec
+- command: vtmax
+  description: "Maximum TEC voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '4.5'
+- vtmin

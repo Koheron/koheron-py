@@ -1,0 +1,108 @@
+id: ctl300e_v0
+firmware_revision: v0
+base: common-v0.yml
+headers: ["command", "description", "type", "unit", "default", "min", "max"]
+commands:
+  - lason
+  - ilaser
+  - vlaser
+  - lckon
+  - ilmon
+  - vslaser
+  - vslmon
+  - ldelay
+  - command: "ilmax"
+    description: "Software current limit"
+    type: "R/W"
+    unit: "mA"
+    default: "1200.0"
+    min: "0.0"
+    max: "2000.0"
+  - vldrop
+  - vldauto
+  - command: "bsel"
+    format: "u"
+    retry_safe: true
+    description: "Status of the laser bias selection pin"
+    type: "R"
+    unit: null
+    default: null
+    min: "0"
+    max: "1"
+  - tecon
+  - command: "tprot"
+    description: "Disable | enable temperature protection"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1"
+  - rtset
+  - rtact
+  - itec
+  - vtec
+  - pgain
+  - command: "igain"
+    description: "Integral gain of the temperature controller"
+    type: "R/W"
+    unit: null
+    default: "0.4"
+    min: "0.0"
+    max: "4.0"
+    format: "f"
+  - dgain
+  - vstec
+  - command: "tilim"
+    description: "TEC current limit"
+    type: "R/W"
+    unit: "A"
+    default: "1.5"
+    min: "0.25"
+    max: "2.5"
+  - rtmin
+  - rtmax
+  - command: "vtmin"
+    description: "Minimum TEC voltage"
+    type: "R/W"
+    unit: "V"
+    default: "-2.0"
+    min: "-4.5"
+    max: "0.0"
+  - vtmax
+  - tjunc
+  - iphd
+  - ain
+  - tboard
+  - command: "vbus"
+    format: "f"
+    retry_safe: true
+    description: "Input supply voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - command: "ibus"
+    format: "f"
+    retry_safe: true
+    description: "Input supply current"
+    type: "R"
+    unit: "A"
+    default: null
+    min: null
+    max: null
+  - command: "version"
+    description: "Firmware version"
+    type: "R"
+    unit: null
+    default: "v0.2"
+    min: null
+    max: null
+  - status
+  - save
+  - model
+  - serial
+  - userdata
+  - brate
+  - err
+  - errclr

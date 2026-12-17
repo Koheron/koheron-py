@@ -1,0 +1,6 @@
+// Wait one second between counts and stop after five counts.
+REG UINT32 count r0
+SET 0 count
+loop: WAIT 1000
+INCJCC count 5 LT loop
+END

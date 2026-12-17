@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "koheron"
+dynamic = ["version"]
+description = "Koheron Python library and firmware controller client"
+readme = "docs/pypi.md"
+license = "MIT"
+authors = [{name = "Koheron", email = "hello@koheron.com"}]
+urls = {Homepage = "https://www.koheron.com/"}
+requires-python = ">=3.10"
+dependencies = [
+    "Click>=8.5.0",
+    "NumPy>=2.2.6",
+    "PyYAML>=6.0.3",
+    "pyserial>=3.5",
+    "requests>=2.34.2",
+    "prompt-toolkit>=3.0.53",
+    "websocket-client>=1.9.2,<2",
+]
+
+[project.scripts]
+koheron = "koheron.cli:cli"
+
+[project.optional-dependencies]
+xtb300 = ["pyusb>=1.3.1; sys_platform != 'win32'", "hidapi>=0.14.0; sys_platform == 'win32'"]
+analysis = ["SciPy>=1.14"]
+plot = ["matplotlib>=3.9"]
+test = ["pyusb>=1.3.1", "jsonschema>=4.26.0", "pytest>=9.1.1", "pytest-cov>=7.1.0"]
+dev = [
+    "pyusb>=1.3.1",
+    "build>=1.6.1",
+    "jsonschema>=4.26.0",
+    "mypy>=2.4.0",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.16.10",
+    "SciPy>=1.14",
+    "matplotlib>=3.9",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+disallow_untyped_defs = true
+files = [
+    "src/koheron",
+]
+follow_imports = "skip"
+ignore_missing_imports = true
+python_version = "3.10"
+
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "koheron.version.__version__"}
+
+[tool.setuptools.package-data]
+koheron = ["py.typed"]
+"koheron.controller" = ["data/*-api.yml", "data/common-v0.yml", "data/*-v1.yml", "data/*.rules"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "extended: additional REPL scenarios; run with the full local suite",
+    "quick: essential REPL checks included in CI",
+]
+
+[tool.coverage.run]
+source = ["koheron"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if __name__ == .__main__.:",
+]

@@ -1,0 +1,340 @@
+# Shared V0 definitions. Product profiles select names or provide complete overrides.
+commands:
+- command: ain
+  format: f
+  retry_safe: true
+  description: AIN pin voltage
+  type: R
+  unit: V
+  default: null
+  min: '0.0'
+  max: '2.5'
+- command: almode
+  description: Set the ALM mode
+  type: R/W
+  unit: null
+  default: '0'
+  min: '0'
+  max: '2'
+- command: brate
+  description: UART baud rate
+  type: R/W
+  unit: baud
+  default: '115200'
+  min: '9600'
+  max: '460800'
+- command: dgain
+  description: Differential gain of the temperature controller
+  type: R/W
+  unit: null
+  default: '0.0'
+  min: '0.0'
+  max: '100.0'
+  format: f
+- command: err
+  description: Return the error code in hexadecimal format (no argument)
+  type: R
+  unit: null
+  default: null
+  values: null
+  format: x
+- command: errclr
+  description: Clear the error code (no argument)
+  type: W
+  unit: null
+  default: null
+  values: null
+- command: ibus
+  description: Input supply current
+  type: R
+  unit: A
+  default: null
+  min: null
+  max: null
+- command: ilaser
+  description: Laser current
+  type: R/W
+  unit: mA
+  default: '0.0'
+  min: '0.0'
+  max: ilmax
+- command: ilmon
+  format: f
+  retry_safe: true
+  description: Monitored laser current
+  type: R
+  unit: mA
+  default: null
+  min: null
+  max: null
+- command: intmode
+  description: Set the INT pin mode
+  type: R/W
+  unit: null
+  default: '0'
+  min: '0'
+  max: '2'
+- command: iphd
+  format: f
+  retry_safe: true
+  description: Photodiode current
+  type: R
+  unit: mA
+  default: null
+  min: '0.0'
+  max: '5.0'
+- command: itec
+  format: f
+  retry_safe: true
+  description: TEC current
+  type: R
+  unit: A
+  default: null
+  values: null
+- command: lason
+  description: Disable | enable laser current
+  type: R/W
+  unit: null
+  default: '0'
+  min: '0'
+  max: '1'
+- command: lckon
+  description: Interlock configuration mask (bit 0 enable, bit 1 invert polarity)
+  type: R/W
+  format: u
+  unit: null
+  default: '0'
+  min: '0'
+  max: '3'
+- command: ldelay
+  description: Time between when the controller lights up and when the laser lights up
+  type: R/W
+  unit: ms
+  default: '1000.0'
+  min: '10.0'
+  max: '100000.0'
+- command: model
+  description: Return the board model
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: pgain
+  description: Proportional gain of the temperature controller
+  type: R/W
+  unit: null
+  default: '10.0'
+  min: '0.0'
+  max: '100.0'
+  format: f
+- command: rtact
+  format: f
+  retry_safe: true
+  description: Actual value of thermistor resistance
+  type: R
+  unit: '&Omega;'
+  default: null
+  min: null
+  max: null
+- command: rtmax
+  description: Maximum thermistor resistance. If temperature protection is enabled, the laser current is automatically disabled
+    above this value.
+  type: R/W
+  unit: '&Omega;'
+  default: '15000.0'
+  min: '500.0'
+  max: '200000.0'
+- command: rtmin
+  description: Minimum thermistor resistance. If temperature protection is enabled, the laser current is automatically disabled
+    below this value.
+  type: R/W
+  unit: '&Omega;'
+  default: '5000.0'
+  min: '500.0'
+  max: '200000.0'
+- command: rtset
+  description: Thermistor resistance setpoint
+  type: R/W
+  unit: '&Omega;'
+  default: '10000.0'
+  min: rtmin
+  max: rtmax
+- command: rttol
+  description: Thermistor resistance tolerance
+  type: R/W
+  unit: '&Omega;'
+  default: '1.0'
+  min: '0'
+  max: '50000'
+- command: save
+  description: Save configuration in internal memory (no argument)
+  type: W
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: serial
+  description: Return the serial number
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: status
+  description: Return <i>lason, vlaser, ilmon, itec, vtec, rtact, iphd, ain</i>
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: tact
+  description: Actual value of temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- command: tboard
+  format: f
+  retry_safe: true
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- command: tder
+  description: Differential time
+  type: R/W
+  unit: s
+  default: '0.0'
+  min: '0.0'
+  max: '1000.0'
+- command: tecon
+  description: Disable | enable TEC current
+  type: R/W
+  unit: null
+  default: '0'
+  min: '0'
+  max: '1'
+- command: tint
+  description: Integral time
+  type: R/W
+  unit: s
+  default: '1.21'
+  min: '0.0'
+  max: '10000.0'
+- command: tjunc
+  format: f
+  retry_safe: true
+  description: TEC driver junction temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- command: tprot
+  description: Disable | enable temperature protection
+  type: R/W
+  unit: null
+  default: '1'
+  min: '0'
+  max: '1'
+- command: tset
+  description: Temperature setpoint
+  type: R/W
+  unit: °C
+  default: '25.0'
+  min: tmin
+  max: tmax
+- command: userdata
+  description: Read the user data
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: vbus
+  description: Input supply voltage
+  type: R
+  unit: V
+  default: null
+  min: null
+  max: null
+- command: version
+  description: Firmware version
+  type: R
+  unit: null
+  default: v0.1
+  min: null
+  max: null
+- command: vlaser
+  format: f
+  retry_safe: true
+  description: Laser voltage
+  type: R
+  unit: V
+  min: null
+  max: null
+- command: vldauto
+  description: Disable | enable automatic adjustment of vslaser
+  type: R/W
+  unit: null
+  default: '0'
+  min: '0'
+  max: '1'
+- command: vldrop
+  description: Laser driver transistor drop
+  type: R/W
+  unit: V
+  default: '0.2'
+  min: '0.0'
+  max: '2.0'
+- command: vslaser
+  description: Laser driver supply voltage
+  type: R/W
+  unit: V
+  default: '4.5'
+  min: '1.14'
+  max: '5.1733'
+- command: vslmon
+  format: f
+  retry_safe: true
+  description: Monitored laser supply voltage
+  type: R
+  unit: V
+  default: null
+  min: null
+  max: null
+- command: vstec
+  format: f
+  retry_safe: true
+  description: TEC driver supply voltage
+  type: R
+  unit: V
+  default: null
+  min: null
+  max: null
+- command: vtec
+  format: f
+  retry_safe: true
+  description: TEC voltage
+  type: R
+  unit: V
+  default: null
+  values: null
+- command: vtmax
+  description: Maximum TEC voltage
+  type: R/W
+  unit: V
+  default: '3.0'
+  min: '0.0'
+  max: '4.5'
+- command: vtmin
+  description: Minimum TEC voltage
+  type: R/W
+  unit: V
+  default: '-2.0'
+  min: '-3.0'
+  max: '0.0'

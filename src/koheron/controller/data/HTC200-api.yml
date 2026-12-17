@@ -1,0 +1,138 @@
+id: htc200_v0
+firmware_revision: v0
+base: common-v0.yml
+headers: ["command", "description", "type", "unit", "default", "min", "max"]
+commands:
+  # Settings
+  - command: "tecon"
+    description: "Disable | enable TEC/Heater current"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1"
+  - rtset
+  - tset
+  # Gains
+  - command: "kprop"
+    description: "Proportional gain"
+    type: "R/W"
+    unit: "A/°C"
+    default: "0.27"
+    min: "0.0"
+    max: "100.0"
+  - tint
+  - tder
+  - command: "sign"
+    description: "Feedback sign"
+    type: "R/W"
+    unit: null
+    default: "+1.0"
+    min: "-1.0"
+    max: "+1.0"
+
+  # Limits
+  - command: "tvlim"
+    description: "TEC/Heater voltage limit"
+    type: "R/W"
+    unit: "V"
+    default: "20.2"
+    min: "0"
+    max: "20.2"
+  - command: "itmin"
+    description: "Minimum TEC/Heater current"
+    type: "R/W"
+    unit: "A"
+    default: 0
+    min: 0
+    max: 4.1
+  - command: "itmax"
+    description: "Maximum TEC/Heater current"
+    type: "R/W"
+    unit: "A"
+    default: 4.1
+    min: 0
+    max: 4.1
+  - command: "rtmin"
+    description: "Minimum thermistor resistance. If almode set to TPROT, ALM is raised below this value."
+    type: "R/W"
+    unit: "&Omega;"
+    default: "1000.0"
+    min: "500.0"
+    max: "200000.0"
+  - command: "rtmax"
+    description: "Maximum thermistor resistance. If almode set to TPROT, ALM is raised above this value."
+    type: "R/W"
+    unit: "&Omega;"
+    default: "15000.0"
+    min: "500.0"
+    max: "1000000.0"
+  - rttol
+  # Monitoring
+  - command: "rtact"
+    description: "Actual value of thermistor resistance"
+    type: "R"
+    unit: "&Omega;"
+    default: null
+    min: null
+    max: null
+  - tact
+  - command: "itmon"
+    description: "Monitored TEC/Heater current"
+    type: "R"
+    unit: "A"
+    default: null
+    values: null
+  - command: "itec"
+    description: "Set TEC/Heater current"
+    type: "R"
+    unit: "A"
+    default: null
+    values: null
+  - command: "vtec"
+    description: "Monitored TEC/Heater voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    values: null
+  - command: "rtec"
+    description: "TEC/Heater resistance"
+    type: "R"
+    unit: "&Omega;"
+    default: null
+    values: null
+  - command: "tboard"
+    description: "Board temperature"
+    type: "R"
+    unit: "°C"
+    default: null
+    min: null
+    max: null
+  - command: "tjunc"
+    description: "TEC/Heater driver junction temperature"
+    type: "R"
+    unit: "°C"
+    default: null
+    min: null
+    max: null
+  - vbus
+  - ibus
+  - command: "ain"
+    description: "Analog input voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+
+  # Misc
+  - almode
+  - intmode
+  - version
+  - save
+  - model
+  - serial
+  - userdata
+  - brate
+  - err
+  - errclr

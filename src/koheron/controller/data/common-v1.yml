@@ -1,0 +1,438 @@
+# Shared V1 definitions. Product profiles select names or provide complete overrides.
+commands:
+- command: ain
+  description: Analog input voltage
+  unit: V
+  type: R
+  format: f
+- command: almode
+  description: Set the ALM mode
+  type: R/W
+  format: u
+  flags:
+  - sequencer
+- command: brate
+  description: UART baud rate
+  type: R/W
+  unit: baud
+  default: '115200'
+  min: '9600'
+  max: '460800'
+- command: err
+  description: Return the error code in hexadecimal format (no argument)
+  type: R
+  unit: null
+  default: null
+  values: null
+  format: x
+- command: errclr
+  description: Clear errors
+  type: W
+  format: x
+  min: 0
+  max: 4294967295
+- command: errmsk
+  description: Error mask
+  type: R/W
+  format: x
+  min: 0
+  max: 4294967295
+- command: tecerr
+  description: TEC error diagnostics (clr clears history only)
+  type: R/W
+  format: x
+- command: lasererr
+  description: Laser error diagnostics (clr clears history only)
+  type: R/W
+  format: x
+- command: ibus
+  description: Input supply current
+  unit: A
+  type: R
+  format: f
+- command: ilaser
+  description: Laser current
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+- command: ilmax
+  description: Software Current Limit
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: ilmon
+  description: Monitored laser current
+  unit: mA
+  retry_safe: true
+  type: R
+  format: f
+- command: intmode
+  description: Set the INT pin mode
+  type: R/W
+  format: u
+  flags:
+  - sequencer
+- command: iphd
+  description: Photodiode Current
+  unit: mA
+  retry_safe: true
+  type: R
+  format: f
+- command: ipmin
+  description: Min photodiode current
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '10.0'
+- command: itec
+  description: TEC Current
+  unit: A
+  retry_safe: true
+  type: R
+  format: f
+- command: kprop
+  description: Proportional Gain
+  unit: V/°C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '100.0'
+- command: lason
+  description: Disable | Enable Laser Current
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: lckon
+  description: Interlock configuration mask
+  type: R/W
+  format: u
+  flags:
+  - sequencer
+  min: '0'
+  max: '7'
+- command: lcksts
+  description: Lock Status
+  type: R
+  format: u
+- command: ldelay
+  description: Delay Boot to Laser ON
+  unit: ms
+  type: R/W
+  format: u
+  min: '10'
+  max: '100000'
+- command: model
+  description: Return the board model
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: ntccal
+  description: NTC Calibration
+  type: R/W
+  format: fff
+- command: rtact
+  description: Sensor resistance
+  unit: Ω
+  type: R
+  format: f
+- command: rtec
+  description: TEC resistance
+  unit: Ω
+  type: R
+  format: f
+- command: rtmax
+  description: Maximum sensor resistance
+  unit: Ω
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '500.0'
+  max: '200000.0'
+- command: rtmin
+  description: Minimum sensor resistance
+  unit: Ω
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '500.0'
+  max: '200000.0'
+- command: rtset
+  description: Sensor resistance setpoint
+  unit: Ω
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: rtmin
+  max: rtmax
+- command: save
+  description: Save configuration in internal memory (no argument)
+  type: W
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: serial
+  description: Return the serial number
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: tact
+  description: Measured temperature
+  unit: °C
+  type: R
+  format: f
+- command: tboard
+  format: f
+  retry_safe: true
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- command: tder
+  description: Differential Time
+  unit: s
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '1000.0'
+- command: tdithon
+  description: Enable TEC voltage dithering
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: tecfs
+  description: TEC Sampling Rate
+  unit: Hz
+  type: R/W
+  format: f
+- command: tecon
+  description: Enable temperature control
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: tilim
+  description: TEC current limit
+  unit: A
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.25'
+  max: '4.0'
+- command: tint
+  description: Integral Time
+  unit: s
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '10000.0'
+- command: tjunc
+  description: Driver junction temperature
+  unit: °C
+  type: R
+  format: f
+  max: '120.0'
+- command: tmax
+  description: Maximum Temperature Setpoint
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: tmin
+  description: Minimum Temperature Setpoint
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: tmodgain
+  description: Temperature modulation gain
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-100000.0'
+  max: '100000.0'
+  unit: °C/V
+- command: tprot
+  description: Disable | Enable Temperature Protection
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: tset
+  description: Temperature Setpoint
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-40.0'
+  max: '125.0'
+- command: ttol
+  description: Temperature-stability tolerance
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '100.0'
+- command: userdata
+  description: Read the user data
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: vbus
+  description: Input supply voltage
+  unit: V
+  type: R
+  format: f
+- command: vdauto
+  description: Automatic voltage drop compensation
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: vdfac
+  description: Voltage drop factor
+  type: R/W
+  format: f
+  min: '1.0'
+  max: '10.0'
+- command: version
+  description: Firmware version
+  type: R
+  unit: null
+  default: v0.1
+  min: null
+  max: null
+- command: vlaser
+  description: Laser Voltage
+  unit: V
+  retry_safe: true
+  type: R
+  format: f
+- command: vldauto
+  description: Disable | enable automatic adjustment of vslaser
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: vldrop
+  description: Laser driver transistor drop
+  unit: V
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '2.0'
+- command: vlmax
+  description: Max laser voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '4.3'
+- command: vlmin
+  description: Min laser voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '10.0'
+- command: vrsense
+  description: Sense voltage
+  unit: V
+  type: R
+  format: f
+- command: vslaser
+  description: Laser driver supply voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '1.14'
+  max: '5.173'
+- command: vslmon
+  description: Monitored laser supply voltage
+  unit: V
+  type: R
+  format: f
+- command: vtec
+  description: TEC voltage
+  unit: V
+  retry_safe: true
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: vtmax
+  description: Maximum TEC voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '3.0'
+- command: vtmin
+  description: Minimum TEC Voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-4.5'
+  max: '0.0'

@@ -1,0 +1,86 @@
+id: drv800_v1
+firmware_revision: v1.0-rc56
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- command: err
+  description: Return the error code in hexadecimal format (no argument)
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+  format: x
+- errclr
+- errmsk
+- model
+- serial
+- command: tboard
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- userdata
+- command: version
+  description: Firmware version
+  type: R
+  unit: null
+  default: v0.5
+  min: null
+  max: null
+- save
+- ibus
+- command: ilaser
+  description: "Laser current by channel"
+  unit: mA
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '290.0'
+- command: imon
+  description: "Monitored output current by channel"
+  unit: mA
+  type: R
+  format: f
+- command: lckon
+  description: "Interlock configuration mask"
+  type: R/W
+  format: u
+  flags:
+  - sequencer
+  min: '0'
+  max: '3'
+- lcksts
+- command: ldelay
+  description: "Delay boot to laser ON"
+  unit: ms
+  type: R/W
+  format: u
+  min: '10'
+  max: '100000'
+- command: modgain
+  description: "Laser current modulation-gain mask"
+  type: R/W
+  format: u
+- vbus
+- command: vdrop
+  description: "Voltage drop in FET pass element by channel"
+  unit: V
+  type: R
+  format: f
+- command: vmon
+  description: "Monitored output voltage by channel"
+  unit: V
+  type: R
+  format: f
+- command: vslaser
+  description: "Laser driver supply voltage"
+  unit: V
+  type: R/W
+  format: f
+  min: '4.8'
+  max: '9.0'
+- vslmon

@@ -1,0 +1,105 @@
+id: ctl20_v0
+firmware_revision: v0
+base: common-v0.yml
+headers: ["command", "description", "type", "unit", "default", "min", "max"]
+commands:
+  - lason
+  - ilaser
+  - vlaser
+  - lckon
+  - ilmon
+  - ldelay
+  - command: "ilmax"
+    description: "Software current limit"
+    type: "R/W"
+    unit: "mA"
+    default: "Driver nominal current"
+    min: "0.0"
+    max: "500.0"
+  - command: "lilim"
+    description: "Select laser current limit high (1) or low (0)"
+    type: "R/W"
+    unit: null
+    default: "1"
+    min: "0"
+    max: "1"
+  - tecon
+  - tprot
+  - rtset
+  - rtact
+  - itec
+  - vtec
+  - command: "kprop"
+    description: "Proportional gain of the temperature controller"
+    type: "R/W"
+    unit: "V/°C"
+    default: "0.27"
+    min: "0.0"
+    max: "100.0"
+  - command: "tint"
+    description: "Integral time of the temperature controller"
+    type: "R/W"
+    unit: "s"
+    default: "1.21"
+    min: "0.0"
+    max: "10000.0"
+  - command: "tder"
+    description: "Differential time of the temperature controller"
+    type: "R/W"
+    unit: "s"
+    default: "0.0"
+    min: "0.0"
+    max: "1000.0"
+  - command: "tilim"
+    description: "TEC current limit"
+    type: "R/W"
+    unit: "A"
+    default: "1.0"
+    min: "0.25"
+    max: "1.5"
+  - rtmin
+  - rtmax
+  - vtmin
+  - command: "vtmax"
+    description: "Maximum TEC voltage"
+    type: "R/W"
+    unit: "V"
+    default: "3.0"
+    min: "0.0"
+    max: "3.0"
+  - tjunc
+  - iphd
+  - tboard
+  - command: "vpos"
+    format: "f"
+    retry_safe: true
+    description: "Positive supply voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - command: "vneg"
+    format: "f"
+    retry_safe: true
+    description: "Negative supply voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - version
+  - command: "status"
+    description: "Return <i>lason, vlaser, ilmon, itec, vtec, rtact, iphd</i>"
+    type: "R"
+    unit: null
+    default: null
+    min: null
+    max: null
+  - save
+  - model
+  - serial
+  - userdata
+  - brate
+  - err
+  - errclr

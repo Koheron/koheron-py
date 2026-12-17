@@ -1,0 +1,183 @@
+id: ctl200_v0
+firmware_revision: v0
+base: common-v0.yml
+headers: ["command", "description", "type", "unit", "default", "min", "max"]
+commands:
+  - lason
+  - command: "ilaser"
+    description: "Laser current."
+    type: "R/W"
+    unit: "mA"
+    default: "0.0"
+    min: "0.0"
+    max: null
+  - command: "vlaser"
+    format: "f"
+    description: "Laser voltage"
+    type: "R"
+    unit: "V"
+    min: null
+    max: null
+  - ldelay
+  - command: "ilmax"
+    description: "Software current limit"
+    type: "R/W"
+    unit: "mA"
+    default: "1000.0"
+    min: "0.0"
+    max: "1000.0"
+  - command: "lckon"
+    description: "Interlock configuration mask (bit 0 enable, bit 1 invert polarity, bit 2 laser ON/OFF switch)"
+    type: "R/W"
+    format: "u"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "7"
+  - command: "lmodgain"
+    format: "f"
+    description: "Laser current AIN1 modulation gain"
+    type: "R/W"
+    unit: "mA/V"
+    default: "0"
+    min: "-100000.0"
+    max: "+100000.0"
+  - command: "tecon"
+    retry_safe: true
+    description: "Disable | enable TEC current"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1"
+  - tprot
+  - rtset
+  - command: "rtact"
+    format: "f"
+    description: "Actual value of thermistor resistance"
+    type: "R"
+    unit: "&Omega;"
+    default: null
+    min: null
+    max: null
+  - command: "itec"
+    format: "f"
+    description: "TEC current"
+    type: "R"
+    unit: "A"
+    default: null
+    values: null
+  - command: "vtec"
+    format: "f"
+    description: "TEC voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    values: null
+  - rtmin
+  - rtmax
+  - vtmin
+  - command: "vtmax"
+    description: "Maximum TEC voltage"
+    type: "R/W"
+    unit: "V"
+    default: "2.0"
+    min: "0.0"
+    max: "3.0"
+  - command: "tmodgain"
+    format: "f"
+    description: "Temperature AIN2 modulation gain"
+    type: "R/W"
+    unit: "&Omega;/V"
+    default: "0"
+    min: "-100000.0"
+    max: "+100000.0"
+  - command: "pgain"
+    description: "Proportional gain of the temperature controller"
+    type: "R/W"
+    unit: null
+    default: "0.001"
+    min: "0.0"
+    max: "0.1"
+    format: "f"
+  - command: "igain"
+    description: "Integral gain of the temperature controller"
+    type: "R/W"
+    unit: null
+    default: "0.0001"
+    min: "0.0"
+    max: "0.1"
+    format: "f"
+  - command: "dgain"
+    description: "Differential gain of the temperature controller"
+    type: "R/W"
+    unit: null
+    default: "0.001"
+    min: "0.0"
+    max: "0.1"
+    format: "f"
+  - command: "iphd"
+    format: "f"
+    description: "Photodiode current"
+    type: "R"
+    unit: "mA"
+    default: null
+    min: "0.0"
+    max: "2.5"
+  - command: "ain1"
+    format: "f"
+    description: "AI1 pin voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: "0.0"
+    max: "2.5"
+  - command: "ain2"
+    format: "f"
+    description: "AI2 pin voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: "0.0"
+    max: "2.5"
+  - command: "tboard"
+    format: "f"
+    description: "Board temperature"
+    type: "R"
+    unit: "°C"
+    default: null
+    values: null
+  - command: "version"
+    retry_safe: true
+    description: "Firmware version"
+    type: "R"
+    unit: null
+    default: "v0.17"
+    values: null
+  - command: "status"
+    description: "Return <i>lason, vlaser, itec, vtec, rtact, iphd, ain1, ain2</i>."
+    type: "R"
+    unit: null
+    default: null
+    values: null
+  - save
+  - command: "model"
+    retry_safe: true
+    description: "Return the board model"
+    type: "R"
+    unit: null
+    default: null
+    min: null
+    max: null
+  - command: "serial"
+    retry_safe: true
+    description: "Return the serial number"
+    type: "R"
+    unit: null
+    default: null
+    min: null
+    max: null
+  - userdata
+  - brate
+  - err
+  - errclr

@@ -1,0 +1,205 @@
+{
+    "schema": {
+        "version": 1,
+        "revision": 1,
+        "status": [
+            {
+                "name": "Temperature",
+                "key": "tboard",
+                "unit": "°C",
+                "binaryType": "f32",
+                "available": true
+            },
+            {
+                "name": "Counter",
+                "key": "ticks",
+                "binaryType": "u64",
+                "available": true
+            },
+            {
+                "name": "Unavailable",
+                "available": false
+            }
+        ],
+        "config": [
+            {
+                "name": "Setpoint",
+                "key": "tset",
+                "command": "tset",
+                "apiIndex": 0
+            }
+        ],
+        "errorDefinitions": [
+            {
+                "errno": 31,
+                "code": "FAULT",
+                "description": "High bit fault"
+            }
+        ]
+    },
+    "vectors": [
+        {
+            "name": "fresh",
+            "sample": {
+                "timeStamp": "2026-10-15T12:00:00.000Z",
+                "acquisitionIntervalMs": 10,
+                "statusProtocol": "binary",
+                "stale": false,
+                "statusConfig": {
+                    "status": [
+                        {
+                            "name": "Temperature",
+                            "key": "tboard",
+                            "unit": "°C",
+                            "binaryType": "f32",
+                            "available": true,
+                            "value": 20.5
+                        },
+                        {
+                            "name": "Counter",
+                            "key": "ticks",
+                            "binaryType": "u64",
+                            "available": true,
+                            "value": "18446744073709551615"
+                        },
+                        {
+                            "name": "Unavailable",
+                            "available": false,
+                            "value": null
+                        }
+                    ],
+                    "config": [
+                        {
+                            "name": "Setpoint",
+                            "key": "tset",
+                            "command": "tset",
+                            "apiIndex": 0,
+                            "value": 25
+                        }
+                    ],
+                    "error": [],
+                    "errorDefinitions": [
+                        {
+                            "errno": 31,
+                            "code": "FAULT",
+                            "description": "High bit fault"
+                        }
+                    ],
+                    "errcode": 0
+                }
+            },
+            "hex": "4b4353310100000000000000120000000000a0eff6137a420000000000000000000024400c0000007b226572726f72223a5b5d7d0100000000008034400214000000313834343637343430373337303935353136313500010000000000003940"
+        },
+        {
+            "name": "stale",
+            "sample": {
+                "timeStamp": "2026-10-15T12:00:00.000Z",
+                "acquisitionIntervalMs": 10,
+                "statusProtocol": "binary",
+                "stale": true,
+                "statusConfig": {
+                    "status": [
+                        {
+                            "name": "Temperature",
+                            "key": "tboard",
+                            "unit": "°C",
+                            "binaryType": "f32",
+                            "available": true,
+                            "value": null
+                        },
+                        {
+                            "name": "Counter",
+                            "key": "ticks",
+                            "binaryType": "u64",
+                            "available": true,
+                            "value": null
+                        },
+                        {
+                            "name": "Unavailable",
+                            "available": false,
+                            "value": null
+                        }
+                    ],
+                    "config": [
+                        {
+                            "name": "Setpoint",
+                            "key": "tset",
+                            "command": "tset",
+                            "apiIndex": 0,
+                            "value": null
+                        }
+                    ],
+                    "error": [],
+                    "errorDefinitions": [
+                        {
+                            "errno": 31,
+                            "code": "FAULT",
+                            "description": "High bit fault"
+                        }
+                    ],
+                    "errcode": null
+                },
+                "reason": "binary-crc-mismatch"
+            },
+            "hex": "4b4353310100000001000000030000000000a0eff6137a420000000000000000000024402b0000007b22726561736f6e223a2262696e6172792d6372632d6d69736d61746368222c226572726f72223a5b5d7d00000000"
+        },
+        {
+            "name": "error",
+            "sample": {
+                "timeStamp": "2026-10-15T12:00:00.000Z",
+                "acquisitionIntervalMs": 10,
+                "statusProtocol": "binary",
+                "stale": false,
+                "statusConfig": {
+                    "status": [
+                        {
+                            "name": "Temperature",
+                            "key": "tboard",
+                            "unit": "°C",
+                            "binaryType": "f32",
+                            "available": true,
+                            "value": 21.0
+                        },
+                        {
+                            "name": "Counter",
+                            "key": "ticks",
+                            "binaryType": "u64",
+                            "available": true,
+                            "value": "18446744073709551615"
+                        },
+                        {
+                            "name": "Unavailable",
+                            "available": false,
+                            "value": null
+                        }
+                    ],
+                    "config": [
+                        {
+                            "name": "Setpoint",
+                            "key": "tset",
+                            "command": "tset",
+                            "apiIndex": 0,
+                            "value": 25
+                        }
+                    ],
+                    "error": [
+                        {
+                            "errno": 31,
+                            "code": "FAULT",
+                            "description": "High bit fault"
+                        }
+                    ],
+                    "errorDefinitions": [
+                        {
+                            "errno": 31,
+                            "code": "FAULT",
+                            "description": "High bit fault"
+                        }
+                    ],
+                    "errcode": 2147483648
+                }
+            },
+            "hex": "4b4353310100000002000000120000000000a0eff6137a42000000800000000000002440460000007b226572726f72223a5b7b226572726e6f223a33312c22636f6465223a224641554c54222c226465736372697074696f6e223a224869676820626974206661756c74227d5d7d0100000000000035400214000000313834343637343430373337303935353136313500010000000000003940"
+        }
+    ]
+}

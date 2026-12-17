@@ -1,0 +1,117 @@
+id: ctl20_v1
+firmware_revision: v1.0-rc56
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- tecerr
+- model
+- serial
+- tboard
+- userdata
+- version
+- save
+- ilaser
+- command: ilmax
+  description: "Software Current Limit"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '500.0'
+- ilmon
+- iphd
+- itec
+- kprop
+- lason
+- lckon
+- lcksts
+- ldelay
+- command: lilim
+  description: "Select laser current limit high (1) or low (0)"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- ntccal
+- command: rtact
+  description: "Sensor resistance"
+  unit: Ω
+  retry_safe: true
+  type: R
+  format: f
+- rtmax
+- rtmin
+- rtset
+- tact
+- tder
+- tdithon
+- command: tdrvon
+  description: "Enable TEC driver"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- tecfs
+- tecon
+- command: tilim
+  description: "TEC current limit"
+  unit: A
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.25'
+  max: '1.5'
+- tint
+- command: tjunc
+  description: "Driver junction temperature"
+  unit: °C
+  retry_safe: true
+  type: R
+  format: f
+  max: '125.0'
+- tmax
+- tmin
+- tprot
+- tset
+- vlaser
+- command: vneg
+  description: "Negative supply voltage"
+  unit: V
+  retry_safe: true
+  type: R
+  format: f
+  min: '-6.0'
+  max: '-4.0'
+- command: vpos
+  description: "Positive supply voltage"
+  unit: V
+  retry_safe: true
+  type: R
+  format: f
+  min: '3.5'
+  max: '6.0'
+- vrsense
+- vtec
+- vtmax
+- command: vtmin
+  description: "Minimum TEC Voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-3.0'
+  max: '0.0'

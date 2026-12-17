@@ -1,0 +1,150 @@
+id: drv700_v1
+firmware_revision: v1.0-rc57
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- model
+- serial
+- command: tboard
+  format: f
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- userdata
+- version
+- save
+- ain
+- command: ainfs
+  description: "Sampling frequency"
+  unit: Hz
+  type: R/W
+  format: f
+- command: curron
+  description: "Disable | enable driver current"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: dithon
+  description: "Enable dithering"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- ibus
+- command: imax
+  description: "Maximum output current"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: imin
+  description: "Minimum output current"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: imodgain
+  description: "Set AIN modulation gain"
+  unit: mA/V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: imon
+  description: "Monitored output current"
+  unit: mA
+  type: R
+  format: f
+- command: iout
+  description: "Set the output current"
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: iraw
+  description: "Set the output current using DAC code"
+  type: R/W
+  format: u
+  flags:
+  - sequencer
+- lckon
+- lcksts
+- ntccal
+- command: pgaauto
+  description: "Automatic input ranging"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: rawmode
+  description: "Compact binary reception"
+  type: R/W
+  format: u
+- command: rtact
+  description: "Thermistor resistance"
+  unit: Ω
+  type: R
+  format: f
+- command: tact
+  description: "Thermistor temperature"
+  unit: °C
+  type: R
+  format: f
+- tjunc
+- command: tref
+  description: "Reference temperature"
+  unit: °C
+  type: R
+  format: f
+- vbus
+- command: vdrop
+  description: "Voltage drop in FET pass element"
+  unit: V
+  type: R
+  format: f
+- command: vmon
+  description: "Monitored output voltage"
+  unit: V
+  type: R
+  format: f
+- command: vsdmon
+  description: "Monitored driver supply voltage"
+  unit: V
+  type: R
+  format: f
+- command: vsdon
+  description: "Enable driver supply"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: vsdrv
+  description: "Set the current driver supply voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer

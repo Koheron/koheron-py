@@ -1,0 +1,166 @@
+id: htc200_v1
+firmware_revision: v1.0-rc57
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- tecerr
+- model
+- serial
+- command: tboard
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- userdata
+- version
+- save
+- ain
+- almode
+- command: curron
+  description: "Enable current source"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- ibus
+- intmode
+- command: irtdon
+  description: "Enable RTD current"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  min: '0'
+  max: '1'
+- command: itec
+  description: "TEC Current"
+  unit: A
+  type: R/W
+  format: f
+- command: itmax
+  description: "Maximum TEC/Heater current"
+  unit: A
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '4.1'
+- command: itmin
+  description: "Minimum TEC/Heater current"
+  unit: A
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '4.1'
+- command: itmon
+  description: "Monitored TEC/Heater current"
+  unit: A
+  type: R
+  format: f
+- command: kprop
+  description: "Proportional Gain"
+  unit: A/°C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '100.0'
+- ntccal
+- command: nvcca
+  description: "NVCCA voltage"
+  unit: V
+  type: R
+  format: f
+- rtact
+- command: rtdmode
+  description: "RTD mode"
+  type: R/W
+  format: u
+- command: rtec
+  description: "TEC/Heater resistance"
+  unit: Ω
+  type: R
+  format: f
+- command: rtmax
+  description: "Maximum sensor resistance"
+  unit: Ω
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '500.0'
+  max: '1000000.0'
+- rtmin
+- rtset
+- command: sign
+  description: "Feedback sign"
+  type: R/W
+  format: f
+- tact
+- tder
+- command: tdithon
+  description: "Enable current-output DAC dithering"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- tecfs
+- tecon
+- tint
+- tjunc
+- tmax
+- tmin
+- tmodgain
+- tset
+- ttol
+- command: tvlim
+  description: "TEC/Heater voltage limit"
+  unit: V
+  type: R/W
+  format: f
+  min: '1.0'
+  max: '20.2'
+- vbus
+- vdauto
+- vdfac
+- command: vdrop
+  description: "FET voltage drop"
+  unit: V
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '1.0'
+- command: vstec
+  description: "VSTEC voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.6'
+  max: '22.2'
+- command: vston
+  description: "Enable TEC supply"
+  type: R
+  format: u
+  flags:
+  - boolean
+  min: '0'
+  max: '1'
+- command: vtec
+  description: "Monitored TEC/Heater voltage"
+  unit: V
+  type: R
+  format: f

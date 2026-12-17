@@ -1,0 +1,3 @@
+include docs/*.md
+include examples/*.md examples/*.py examples/*.seq
+include tests/serial_support.py tests/controller_smoke.py tests/conftest.py tests/fixtures/statusConfig.json

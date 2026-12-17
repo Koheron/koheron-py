@@ -1,0 +1,98 @@
+id: drv800_v0
+firmware_revision: v0
+base: common-v0.yml
+headers: ["command", "description", "type", "unit", "default", "min", "max"]
+commands:
+  - command: "modgain"
+    description: "Laser modulation gain mask"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "255"
+  - command: "lckon"
+    description: "Disable | enable interlock functionality"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "3"
+  - command: "ilaser"
+    description: "Laser current"
+    type: "R/W"
+    unit: "mA"
+    default: "0.0"
+    min: "0.1"
+    max: "290.0"
+  - command: "imon"
+    description: "Monitored laser current"
+    type: "R"
+    unit: "mA"
+    default: null
+    min: null
+    max: null
+  - command: "vmon"
+    description: "Monitored laser voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - ldelay
+  - command: "vslaser"
+    description: "Laser drivers supply voltage"
+    type: "R/W"
+    unit: "V"
+    default: "5.0"
+    min: null
+    max: null
+  - vbus
+  - ibus
+  - command: "vslmon"
+    description: "Monitored laser supply voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - command: "tboard"
+    description: "Board temperature"
+    type: "R"
+    unit: "°C"
+    default: null
+    min: null
+    max: null
+  - command: "vdrop"
+    description: "Monitor transistor voltage drop"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - command: "version"
+    description: "Firmware version"
+    type: "R"
+    unit: null
+    default: "v0.5"
+    min: null
+    max: null
+  - save
+  - model
+  - serial
+  - userdata
+  - brate
+  - command: "err"
+    description: "Return the error code in hexadecimal format (no argument)"
+    type: "R"
+    unit: null
+    default: null
+    min: null
+    max: null
+    format: "x"
+  - command: "errclr"
+    description: "Clear the error code (no argument)"
+    type: "W"
+    unit: null
+    default: null
+    min: null
+    max: null

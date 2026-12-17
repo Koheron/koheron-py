@@ -1,0 +1,181 @@
+id: tec200_v1
+firmware_revision: v1.0-rc57
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- tecerr
+- model
+- serial
+- command: tboard
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  min: null
+  max: null
+- userdata
+- version
+- save
+- command: agmode
+  description: "Advanced TEC mode, 0=legacy, 1=scheduled PI"
+  type: R
+  format: u
+  flags:
+  - boolean
+  min: '0'
+  max: '1'
+- command: agp2
+  description: "Advanced TEC profile: version, two current/Kp/Ti points, fallback Kp/Ti"
+  type: R
+  format: uffffffff
+- command: agp3
+  description: "Advanced TEC profile: version, three current/Kp/Ti points, fallback Kp/Ti"
+  type: R
+  format: ufffffffffff
+- command: agstat
+  description: "mode profile_valid knots error_sticky fallback current_valid age_ms current_A Kp Ki request_V target_V measured_V"
+  type: R
+  format: ''
+- ain
+- almode
+- ibus
+- intmode
+- command: itec
+  description: "TEC Current"
+  unit: A
+  type: R
+  format: f
+- kprop
+- ntccal
+- command: rcable
+  description: "TEC cable resistance"
+  unit: Ω
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '100.0'
+- rtact
+- rtec
+- command: rtmax
+  description: "Maximum sensor resistance"
+  unit: Ω
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '500.0'
+  max: '1000000.0'
+- rtmin
+- rtset
+- tact
+- tder
+- tdithon
+- tecfs
+- command: tecmode
+  description: "TEC mode"
+  type: R/W
+  format: u
+  flags:
+  - sequencer
+- tecon
+- command: tilim
+  description: "TEC current limit"
+  unit: A
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.1'
+  max: '4.2'
+- tint
+- tjunc
+- command: tmauto
+  description: "Auto TEC mode"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- tmax
+- tmin
+- command: tmlimit
+  description: Maximum absolute PI temperature offset
+  unit: °C
+  type: R
+  format: f
+- tmodgain
+- command: tmtint
+  description: Modulation integral time, 0=disabled
+  unit: s
+  type: R
+  format: f
+- tset
+- ttol
+- vbus
+- vdauto
+- vdfac
+- command: vdrop
+  description: "H-bridge voltage drop"
+  unit: V
+  type: R/W
+  format: f
+  min: '0.0'
+  max: '1.0'
+- command: vstec
+  description: "VSTEC voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: vston
+  description: "Enable VSTEC output"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- command: vtec
+  description: "Set TEC voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: vtinton
+  description: "VTEC integrator"
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+# Voltage limits depend on the 4 V or 8 V model; firmware validates writes.
+- command: vtmax
+  description: Maximum TEC voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: vtmin
+  description: "Minimum TEC Voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: vtmon
+  description: "Monitored TEC voltage"
+  unit: V
+  type: R
+  format: f

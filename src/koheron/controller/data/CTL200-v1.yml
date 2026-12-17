@@ -1,0 +1,201 @@
+id: ctl200_v1
+firmware_revision: v1.0-rc56
+base: common-v1.yml
+# Units and descriptions match the V1.0-rc58 product API.
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- tecerr
+- command: model
+  retry_safe: true
+  description: Return the board model
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: serial
+  retry_safe: true
+  description: Return the serial number
+  type: R
+  unit: null
+  default: null
+  min: null
+  max: null
+- command: tboard
+  format: f
+  description: Board temperature
+  type: R
+  unit: °C
+  default: null
+  values: null
+- userdata
+- command: version
+  retry_safe: true
+  description: Firmware version
+  type: R
+  unit: null
+  default: v0.17
+  values: null
+- save
+- command: ain1
+  description: AI1 pin voltage
+  unit: V
+  type: R
+  format: f
+- command: ain2
+  description: AI2 pin voltage
+  unit: V
+  type: R
+  format: f
+- ilaser
+- command: ilmax
+  description: Software laser current limit
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '1000.0'
+- command: iphd
+  description: Photodiode current
+  unit: mA
+  type: R
+  format: f
+- command: ipmin
+  description: Minimum photodiode current
+  unit: mA
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '10.0'
+- command: itec
+  description: TEC current
+  unit: A
+  type: R
+  format: f
+- kprop
+- command: lason
+  description: Disable or enable laser current
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- lckon
+- lcksts
+- ldelay
+- command: lmodgain
+  description: Laser current modulation gain
+  unit: mA/V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-100000.0'
+  max: '100000.0'
+- ntccal
+- rtact
+- rtmax
+- rtmin
+- rtset
+- tact
+- tder
+- tdithon
+- command: tecfs
+  description: TEC sampling rate
+  unit: Hz
+  type: R/W
+  format: f
+- command: tecon
+  description: "Enable temperature control"
+  retry_safe: true
+  type: R/W
+  format: u
+  flags:
+  - boolean
+  - sequencer
+  min: '0'
+  max: '1'
+- tint
+- command: tmax
+  description: Maximum temperature setpoint
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: tmin
+  description: Minimum temperature setpoint
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- command: tmodgain
+  description: TEC temperature modulation gain
+  unit: °C/V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-100000.0'
+  max: '100000.0'
+- tprot
+- command: tset
+  description: Temperature setpoint
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-40.0'
+  max: '125.0'
+- command: ttol
+  description: Temperature stability tolerance
+  unit: °C
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '100.0'
+- command: vlaser
+  description: Laser voltage
+  unit: V
+  type: R
+  format: f
+- command: vlmin
+  description: Minimum laser voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '10.0'
+- command: vtec
+  description: TEC voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+- vtmax
+- command: vtmin
+  description: Minimum TEC voltage
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '-3.0'
+  max: '0.0'

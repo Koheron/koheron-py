@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run all simulated tests with coverage and type checking
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.platform }})
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-24.04
+            python: ./.venv/bin/python
+            workers: 4
+          - platform: windows
+            runner: windows-2022
+            python: ./.venv/Scripts/python.exe
+            workers: 4
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: '0.13.6'
+          enable-cache: false
+      - name: Build and verify distributions
+        shell: bash
+        run: |
+          uv venv --python 3.12
+          uv build --python 3.12
+          wheel=(dist/*.whl)
+          uv pip install "${wheel[0]}"
+          ${{ matrix.python }} -I -X utf8 tests/controller_smoke.py
+          uv pip install "${wheel[0]}[dev,xtb300]"
+          mkdir unpacked
+          tar -xzf dist/*.tar.gz -C unpacked --strip-components=1
+      - name: Lint
+        run: |
+          ${{ matrix.python }} -m ruff check src tests examples
+      - name: Routine tests
+        if: ${{ !startsWith(github.ref, 'refs/tags/') && inputs.full != true }}
+        working-directory: unpacked
+        run: ../${{ matrix.python }} -m pytest -o pythonpath= -q -n ${{ matrix.workers }} -m 'not extended or quick'
+      - name: Full release tests
+        if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.full == true }}
+        working-directory: unpacked
+        run: ../${{ matrix.python }} -m pytest -o pythonpath= -q -n ${{ matrix.workers }} --cov=koheron --cov-report=term-missing
+      - name: Release type check
+        if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.full == true }}
+        run: ${{ matrix.python }} -m mypy
+      - name: Check release tag against the installed wheel
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(${{ matrix.python }} -I -c 'from importlib.metadata import version; print(version("koheron"))')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected release tag v$version"
+            exit 1
+          fi
+      - name: Save tested distributions
+        if: matrix.platform == 'linux' && (github.ref_type == 'tag' || inputs.full == true)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: check
+    if: >-
+      github.repository == 'Koheron/koheron-py' && github.event_name == 'push' &&
+      github.event.created && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/koheron/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

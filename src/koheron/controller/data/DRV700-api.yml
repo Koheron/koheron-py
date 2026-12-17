@@ -1,0 +1,162 @@
+id: drv700_v0
+firmware_revision: v0
+base: common-v0.yml
+headers: ["command", "description", "type", "unit", "default", "min", "max"]
+commands:
+  # Settings
+  - command: "curron"
+    description: "Disable | enable driver current"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1"
+  - command: "vsdrv"
+    description: "Set the current driver supply voltage"
+    type: "R/W"
+    unit: "V"
+    default: "2.5"
+    min: "2.5"
+    max: "14.8"
+  - command: "iout"
+    description: "Set the output current"
+    type: "R/W"
+    unit: "mA"
+    default: "0.0"
+    min: "imin"
+    max: "imax"
+  - command: "iraw"
+    description: "Set the output current using DAC code"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1048575"
+  - command: "imin"
+    format: "f"
+    description: "Minimum output current"
+    type: "R/W"
+    unit: "mA"
+    default: 0
+    min: 0
+    max: 675
+  - command: "imax"
+    format: "f"
+    description: "Maximum output current"
+    type: "R/W"
+    unit: "mA"
+    default: 600
+    min: 0
+    max: 675
+  - command: "imodgain"
+    format: "f"
+    description: "Set AIN modulation gain"
+    type: "R/W"
+    unit: "mA/V"
+    default: 0
+    min: -100000
+    max: +100000
+  - command: "dithon"
+    description: "Disable | enable dithering"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1"
+  - lckon
+  # Monitoring
+  - command: "tboard"
+    format: "f"
+    description: "Board temperature"
+    type: "R"
+    unit: "°C"
+    default: null
+    min: null
+    max: null
+  - command: "tjunc"
+    format: "f"
+    description: "FET junction temperature"
+    type: "R"
+    unit: "°C"
+    default: null
+    min: null
+    max: null
+  - command: "vbus"
+    format: "f"
+    description: "Input supply voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    min: null
+    max: null
+  - command: "ibus"
+    format: "f"
+    description: "Input supply current"
+    type: "R"
+    unit: "A"
+    default: null
+    min: null
+    max: null
+  - command: "imon"
+    format: "f"
+    description: "Monitored output current"
+    type: "R"
+    unit: "mA"
+    default: null
+    values: null
+  - command: "vmon"
+    format: "f"
+    description: "Monitored output voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    values: null
+  - command: "vdrop"
+    format: "f"
+    description: "Voltage drop in FET pass element"
+    type: "R"
+    unit: "V"
+    default: null
+    values: null
+  - command: "rtact"
+    format: "f"
+    description: "Thermistor resistance"
+    type: "R"
+    unit: "&Omega;"
+    default: null
+    min: null
+    max: null
+
+  # Analog Input
+  - command: "ain"
+    format: "f"
+    description: "Measured voltage"
+    type: "R"
+    unit: "V"
+    default: null
+    values: null
+  - command: "ainfs"
+    format: "f"
+    description: "Sampling frequency"
+    type: "R/W"
+    unit: "Hz"
+    default: 10
+    min: 10
+    max: 630
+  - command: "pgaauto"
+    description: "Automatic input ranging"
+    type: "R/W"
+    unit: null
+    default: "0"
+    min: "0"
+    max: "1"
+
+  # Misc
+  - version
+  - save
+  - model
+  - serial
+  - userdata
+  - brate
+  - err
+  - errclr

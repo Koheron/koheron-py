@@ -1,0 +1,146 @@
+id: ctl300p_v1
+firmware_revision: v1.0-rc56
+base: common-v1.yml
+# Units and descriptions verified against public V1.0-rc58 firmware API metadata.
+commands:
+- brate
+- err
+- errclr
+- errmsk
+- tecerr
+- lasererr
+- model
+- serial
+- tboard
+- userdata
+- command: version
+  description: Firmware version
+  type: R
+  unit: null
+  default: v0.2
+  min: null
+  max: null
+- save
+- command: ain
+  description: "Analog input voltage"
+  unit: V
+  type: R
+  format: f
+  retry_safe: true
+- command: ibus
+  description: "Input supply current"
+  unit: A
+  type: R
+  format: f
+  retry_safe: true
+- ilaser
+- ilmax
+- ilmon
+- iphd
+- ipmin
+- itec
+- kprop
+- lason
+- lckon
+- command: lcksts
+  description: "Lock Status"
+  type: R
+  format: u
+  retry_safe: true
+- ldelay
+- ntccal
+- command: pfet
+  description: "FET selection"
+  type: R
+  format: f
+  retry_safe: true
+  max: '3000.0'
+- command: rtact
+  description: "Sensor resistance"
+  unit: Ω
+  type: R
+  format: f
+  retry_safe: true
+- command: rtec
+  description: "TEC resistance"
+  unit: Ω
+  type: R
+  format: f
+  retry_safe: true
+- rtmax
+- rtmin
+- rtset
+- command: tact
+  description: "Measured temperature"
+  unit: °C
+  type: R
+  format: f
+  retry_safe: true
+- tder
+- tdithon
+- tecfs
+- tecon
+- command: tilim
+  description: TEC current limit
+  unit: A
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.25'
+  max: '3.0'
+- tint
+- tmax
+- tmin
+- tmodgain
+- tprot
+- tset
+- command: vbus
+  description: "Input supply voltage"
+  unit: V
+  type: R
+  format: f
+  retry_safe: true
+- vlaser
+- vldauto
+- vldrop
+- vlmax
+- vlmin
+- command: vrsense
+  description: "Sense voltage"
+  unit: V
+  type: R
+  format: f
+  retry_safe: true
+- vslaser
+- command: vslmon
+  description: "Monitored laser supply voltage"
+  unit: V
+  type: R
+  format: f
+  retry_safe: true
+- command: vstec
+  description: "TEC supply voltage demand"
+  unit: V
+  type: R
+  format: f
+  retry_safe: true
+  min: '0.189'
+  max: '5.27'
+- command: vstact
+  description: "Monitored TEC supply voltage"
+  unit: V
+  type: R
+  format: f
+  retry_safe: true
+- vtec
+- command: vtmax
+  description: "Maximum TEC voltage"
+  unit: V
+  type: R/W
+  format: f
+  flags:
+  - sequencer
+  min: '0.0'
+  max: '4.5'
+- vtmin

@@ -1,31 +1,15 @@
 # Koheron Python client
 
+[![PyPI version](https://img.shields.io/pypi/v/koheron.svg)](https://pypi.org/project/koheron/)
+
 Read measurements, log data and control Koheron boards from Python or a terminal.
 
 ## Installation
 
-Use Python 3.10 or later. From the repository root, create a virtual environment
-and activate it in the terminal where you will run the examples.
-
-**Linux and macOS**
+Requires Python 3.10 or later.
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-**Windows PowerShell**
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-**On either platform**, install this checkout and verify that the command
-prints a version number.
-
-```sh
-python -m pip install .
+python -m pip install koheron
 koheron --version
 ```
 
@@ -83,15 +67,16 @@ with KoheronController.connect("12345", server="localhost:3000", model="CTL200")
 ## Log and plot measurements
 
 Record one minute of CTL200 data and calculate the mean and peak tracking errors.
-Use the port and baud rate shown in Connect.
+Use the port and baud rate shown in Connect. Save
+[ctl200_summary.py](examples/ctl200_summary.py) in your working directory.
 
 ```sh
 koheron log --port /dev/ttyUSB0 --baud 115200 --output run.csv
-python examples/ctl200_summary.py
+python ctl200_summary.py
 ```
 
-For a live chart, install `python -m pip install ".[plot]"` from the repository
-root and add `--plot` to the logging command. See the [Python logger](examples/ctl200_log.py)
+For a live chart, run `python -m pip install "koheron[plot]"`
+and add `--plot` to the logging command. See the [Python logger](examples/ctl200_log.py)
 to customize the measurements.
 
 ## Explore your board

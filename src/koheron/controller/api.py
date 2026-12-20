@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from html import unescape
 from importlib import resources
 from pathlib import Path
@@ -178,7 +179,7 @@ def load_api_for_product(product: str) -> ControllerApi:
     filename = f"{product}-api.yml"
     if not directory.joinpath(filename).is_file():
         raise ApiError(f"No packaged API metadata found for product {product!r}")
-    return _load_api(directory, filename)
+    return ControllerApi(list(_packaged_commands(filename)))
 
 
 def load_api_for_firmware(product: str, firmware: str) -> ControllerApi:
@@ -187,15 +188,24 @@ def load_api_for_firmware(product: str, firmware: str) -> ControllerApi:
     directory = resources.files(__package__ + ".data")
     if not directory.joinpath(filename).is_file():
         raise ApiError(f"No packaged {firmware} API metadata found for product {product!r}")
-    return _load_api(directory, filename)
+    return ControllerApi(list(_packaged_commands(filename)))
 
 
-def _load_api(directory: Traversable, filename: str) -> ControllerApi:
+@lru_cache(maxsize=64)
+def _packaged_commands(filename: str) -> tuple[CommandInfo, ...]:
+    """Reuse frozen command definitions only for installed profiles."""
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    api = _load_api(resources.files(__package__ + ".data"), filename, loader)
+    return tuple(api.get_command(name) for name in api.commands())
+
+
+def _load_api(directory: Traversable, filename: str, loader: type[Any] = yaml.SafeLoader) -> ControllerApi:
+    """Parse a profile and its base using the same safe YAML loader."""
     with directory.joinpath(filename).open("r", encoding="utf-8") as handle:
-        data = yaml.safe_load(handle)
+        data = yaml.load(handle, Loader=loader)
     if isinstance(data, dict) and data.get("base"):
         with directory.joinpath(str(data["base"])).open("r", encoding="utf-8") as handle:
-            base = ControllerApi(_commands_from_yaml(yaml.safe_load(handle)))
+            base = ControllerApi(_commands_from_yaml(yaml.load(handle, Loader=loader)))
         commands: list[CommandInfo] = []
         for entry in data.get("commands", []):
             if isinstance(entry, str):

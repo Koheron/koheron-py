@@ -429,3 +429,18 @@ def test_serial_guard_rejects_invalid_expectation_without_extra_io(expected):
         with pytest.raises(ValueError, match="expected serial"):
             ctl.require_serial(expected)
         assert uart.sent_lines == before
+
+
+def test_boolean_writes_accept_builtin_and_numpy_scalars_but_reject_arrays():
+    import numpy as np
+
+    uart = QuerySerial({
+        "IDN?": "Koheron,CTL200,00123,V1.0", "version": "V1.0",
+        "help": "lason rw u", "errlist": "ERROR", "lason 0": "0", "lason 1": "1",
+    })
+    with KoheronController(transport=uart.transport) as ctl:
+        for value in (True, 1, 0.0, "0", np.bool_(True), np.int64(0)):
+            ctl.set("lason", value)
+        with pytest.raises(CommandValidationError):
+            ctl.set("lason", np.array([1]))
+    assert uart.sent_lines[4:] == ["lason 1", "lason 1", "lason 0", "lason 0", "lason 1", "lason 0"]

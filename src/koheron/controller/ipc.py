@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import logging
 import threading
 import time
 from collections.abc import Callable
@@ -12,6 +13,8 @@ from typing import Any
 
 from .control_firmware import ControlFirmwareUpload
 from .status_config import StatusConfigDecoder
+
+_logger = logging.getLogger(__name__)
 
 
 def _split_host(host: str, default_port: int) -> tuple[str, int]:
@@ -47,7 +50,8 @@ class WebSocketIpcClient:
         self._websocket = websocket
         self._receive_timeout = getattr(websocket, "WebSocketTimeoutException", TimeoutError)
         self._requests = requests
-        self._host, self._http_port = _split_host(host, http_port)
+        hostname, self._http_port = _split_host(host, http_port)
+        self._url_host = f"[{hostname}]" if ":" in hostname else hostname
         self._timeout = timeout
         self._strict_discovery = strict_discovery
         self._next_id = itertools.count(1)
@@ -58,7 +62,6 @@ class WebSocketIpcClient:
         self._binding: object = None
         self._acquisition: object = None
         self._closed = threading.Event()
-        self._ws_port = self._find_ws_port()
         self._status_decoder = StatusConfigDecoder()
         self._socket = self._connect()
         try:
@@ -74,7 +77,7 @@ class WebSocketIpcClient:
 
     def _find_ws_port(self) -> int:
         try:
-            response = self._requests.get(f"http://{self._host}:{self._http_port}/wsport", timeout=self._timeout)
+            response = self._requests.get(f"http://{self._url_host}:{self._http_port}/wsport", timeout=self._timeout)
             response.raise_for_status()
             port = int(response.json()["wsPort"])
             if not 1 <= port <= 65535:
@@ -86,10 +89,13 @@ class WebSocketIpcClient:
             return 8080
 
     def _connect(self) -> Any:
-        host = f"[{self._host}]" if ":" in self._host else self._host
-        return self._websocket.create_connection(f"ws://{host}:{self._ws_port}", timeout=self._timeout)
+        # A restarted Control server can advertise a different WebSocket port.
+        port = self._find_ws_port()
+        return self._websocket.create_connection(f"ws://{self._url_host}:{port}", timeout=self._timeout)
 
     def invoke(self, command: str, data: object = None) -> Any:
+        if threading.current_thread() is self._reader:
+            raise RuntimeError("Cannot invoke synchronous RPC on the receive thread; queue it for another thread")
         request_id = next(self._next_id)
         request = _PendingRequest(threading.Event())
         with self._connection_lock:
@@ -201,7 +207,7 @@ class WebSocketIpcClient:
                     try:
                         callback(message.get("data"))
                     except Exception:
-                        continue
+                        _logger.exception("Control IPC callback failed for %s", command)
                 continue
             request_id = message.get("requestId")
             if isinstance(request_id, float) and request_id.is_integer():

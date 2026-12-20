@@ -158,14 +158,19 @@ def test_status_subscription_restores_binding_and_acquisition_after_reconnect(mo
                 raise value
             return value
 
-    def connect(*args, **kwargs):
+    endpoints = []
+
+    def connect(url, **kwargs):
+        endpoints.append(url)
         socket = StatusSocket()
         opened.append(socket)
         return socket
 
-    monkeypatch.setitem(sys.modules, "requests", types.SimpleNamespace(
-        get=lambda *args, **kwargs: (_ for _ in ()).throw(OSError("offline")),
-    ))
+    def discover(url, *, timeout):
+        port = 9000 + len(opened)
+        return types.SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"wsPort": port})
+
+    monkeypatch.setitem(sys.modules, "requests", types.SimpleNamespace(get=discover))
     monkeypatch.setitem(sys.modules, "websocket", types.SimpleNamespace(create_connection=connect))
     received = []
     with ControlClient(board_serial_number="10006", timeout=.5) as client:
@@ -187,13 +192,15 @@ def test_status_subscription_restores_binding_and_acquisition_after_reconnect(mo
         assert opened[1].sent[0]["data"] == {"boardSerialNumber": "10006"}
         stop()
         client.ipc.reconnect()
+        assert endpoints == [f"ws://localhost:{port}" for port in (9000, 9001, 9002)]
         assert [message["cmdName"] for message in opened[2].sent] == ["ws:client-id"]
 
 
 @pytest.mark.parametrize("host,port,http_endpoint,endpoint", [
     ("control", 3010, "http://control:3010/wsport", "ws://control:9123"),
     ("control:3010", 3000, "http://control:3010/wsport", "ws://control:9123"),
-    ("[::1]:3010", 3000, None, "ws://[::1]:8080"),
+    ("[::1]:3010", 3000, "http://[::1]:3010/wsport", "ws://[::1]:9123"),
+    ("[::1]", 3000, None, "ws://[::1]:8080"),
 ])
 @pytest.mark.parametrize("client_type", [ControlClient, ControlServerTransport])
 def test_control_connections_accept_host_and_port_forms(monkeypatch, host, port, http_endpoint, endpoint, client_type):
@@ -239,7 +246,32 @@ def test_control_connections_accept_host_and_port_forms(monkeypatch, host, port,
     assert socket.closed
 
 
-def test_ipc_callback_failure_does_not_stop_other_callbacks(monkeypatch):
+def test_reader_callback_cannot_send_a_synchronous_request(monkeypatch):
+    client, socket = make_client(monkeypatch)
+    errors = []
+    done = threading.Event()
+
+    def callback(data):
+        try:
+            client.invoke("devices:list-all")
+        except Exception as error:
+            errors.append(error)
+        finally:
+            done.set()
+
+    try:
+        client.subscribe("devices:changed", callback)
+        socket.messages.put(json.dumps({"cmdName": "devices:changed", "cmdType": "send"}))
+        assert done.wait(2)
+        assert not socket.sent
+        assert isinstance(errors[0], RuntimeError)
+        assert "receive thread" in str(errors[0])
+        assert client.invoke("devices:list-all") == {"activeDevices": []}
+    finally:
+        client.close()
+
+
+def test_ipc_callback_failure_does_not_stop_other_callbacks(monkeypatch, caplog):
     client, socket = make_client(monkeypatch)
     received = []
 
@@ -256,6 +288,8 @@ def test_ipc_callback_failure_does_not_stop_other_callbacks(monkeypatch):
             import time
             time.sleep(0.01)
         assert received == [{"serial": "1234"}]
+        assert "devices:changed" in caplog.text
+        assert "callback failure" in caplog.text
     finally:
         client.close()
 

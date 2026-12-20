@@ -321,3 +321,35 @@ def test_ctl300_v1_measured_supply_profile(product):
     assert api.get_command("vstec").description == "TEC supply voltage demand"
     if product == "CTL300P":
         assert "vstact" not in load_api_for_firmware(product, "v0").commands()
+
+
+def test_packaged_profiles_reuse_parsed_commands_but_local_files_stay_live(tmp_path):
+    first = load_api_for_product("CTL300E")
+    second = load_api_for_firmware("CTL300E", "v0")
+    assert first is not second
+    assert first.get_command("rtact") is second.get_command("rtact")
+    assert load_api_for_firmware("CTL300E", "v1").get_command("rtact") is not first.get_command("rtact")
+
+    path = tmp_path / "CTL300E-api.yml"
+    for name in ("first", "second"):
+        path.write_text(f"commands: [{name}]\n")
+        assert load_api_from_path(path).commands() == [name]
+
+
+def test_packaged_profiles_match_python_safe_loader(monkeypatch):
+    from koheron.controller import api
+
+    def profiles():
+        api._packaged_commands.cache_clear()
+        result = {}
+        for product, version in api.packaged_profiles():
+            profile = load_api_for_firmware(product, version)
+            result[product, version] = [profile.get_command(name) for name in profile.commands()]
+        return result
+
+    try:
+        installed = profiles()
+        monkeypatch.delattr(api.yaml, "CSafeLoader", raising=False)
+        assert profiles() == installed
+    finally:
+        api._packaged_commands.cache_clear()

@@ -108,6 +108,9 @@ For `rtact` this prints `Sensor resistance Ω` and
 `Readable True Writable False`. To explore another board, choose a
 [model and firmware generation](api.md#supported-serial-products).
 
+Installed profiles reuse parsed command definitions within the Python process.
+Custom profiles loaded with `load_api_from_path()` are read from disk on each call.
+
 To find readable commands with units on the board in front of you, use its
 port and baud rate in this script. It only inspects the command list and
 metadata. Some readable commands are settings.
@@ -431,7 +434,9 @@ Control forwards sized binary status requests. Unsized binary queries and
 user-memory page transfers require a direct serial connection, as does
 sequencer upload.
 
-The WebSocket client attempts to reconnect after a connection failure. Requests
+The WebSocket client repeats HTTP port discovery on each connection attempt,
+including after a server restart. For IPv6, use a bracketed address such as
+`[::1]:3000`. Requests
 pending when a connection is lost or replaced fail rather than being replayed.
 It restores the board binding before restarting an active KCS1 acquisition
 subscription. Ordinary commands, including writes, are never replayed as part
@@ -449,8 +454,13 @@ with ControlClient(host="localhost", board_serial_number="12345") as control:
     stop()
 ```
 
-The callback runs on the receive thread; keep it short and use a queue for work
-that needs synchronous command RPC. Each sample includes a timestamp, sequence,
+The callback runs on the receive thread. Keep it short and use a queue to
+schedule synchronous requests on another thread. Calling `invoke()` on the same
+client from its callback raises `RuntimeError` before sending anything. The
+`koheron.controller.ipc` logger reports callback exceptions and the remaining
+callbacks still run.
+
+Each sample includes a timestamp, sequence,
 schema revision, quality flags and annotated status/configuration values. Check
 `stale` before using a reading as current. The disposer is idempotent, and closing
 the client also stops its subscription. A transport's `subscribe_status()` has

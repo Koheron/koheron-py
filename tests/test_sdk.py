@@ -338,3 +338,26 @@ def test_unavailable_unix_sockets_report_tcp_alternative(monkeypatch):
     monkeypatch.setattr(sdk.socket, "socket", lambda *args: pytest.fail("Socket was opened"))
     with pytest.raises(ValueError, match="Unix sockets are unavailable.*use host for TCP"):
         sdk.KoheronClient(unixsock="unused.sock")
+
+
+def test_controller_import_defers_sdk_and_preserves_package_exports():
+    import subprocess
+    import sys
+
+    subprocess.run([sys.executable, "-c", """
+import sys
+import koheron
+from koheron import KoheronController
+from koheron.controller import KoheronController as Controller
+
+assert KoheronController is Controller
+assert set(koheron.__all__) <= set(dir(koheron))
+assert not {"numpy", "requests", "koheron.alpha250", "koheron.koheron"}.intersection(sys.modules)
+assert not hasattr(koheron, "missing_export")
+
+from koheron import *
+for name in koheron.__all__:
+    if name not in ("KoheronController", "__version__"):
+        module = koheron.alpha250 if name == "Alpha250" else koheron.koheron
+        assert globals()[name] is getattr(module, name) is getattr(koheron, name)
+"""], check=True)

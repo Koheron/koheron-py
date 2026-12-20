@@ -4,8 +4,6 @@ from __future__ import annotations
 import math
 from typing import Any
 
-import numpy as np
-
 from .api import CommandInfo, ControllerApi
 from .errors import (
     CommandAccessError,
@@ -171,7 +169,12 @@ class _MetadataClientMixin:
             command.format == "u" and command.numeric_min == 0 and command.numeric_max == 1
         )
         if is_boolean:
-            if np.isscalar(value) and value in (0, 1, "0", "1"):
+            scalar = type(value) in (bool, int, float, str)
+            if not scalar:
+                import numpy as np
+
+                scalar = np.isscalar(value)
+            if scalar and value in (0, 1, "0", "1"):
                 return "1" if value in (1, "1") else "0"
             raise CommandValidationError(f"Command {command.command!r} expects a boolean value")
         number: float | None

@@ -8,6 +8,9 @@ commands:
 - err
 - errclr
 - errmsk
+- sequ
+- seqstat
+- seqerr
 - tecerr
 - command: model
   retry_safe: true

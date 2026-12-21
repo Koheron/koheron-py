@@ -76,7 +76,7 @@ def test_packaged_product_metadata_includes_common_commands():
 def test_v1_profiles_include_current_public_firmware_commands(product, commands):
     api = load_api_for_firmware(product, "v1")
 
-    assert commands <= set(api.commands())
+    assert commands | {"sequ", "seqstat", "seqerr"} <= set(api.commands())
 
 
 @pytest.mark.parametrize("product,command,minimum,maximum", [

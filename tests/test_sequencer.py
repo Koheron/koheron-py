@@ -5,11 +5,14 @@ import pytest
 from serial_support import QuerySerial
 
 from koheron.controller import (
+    CommandAccessError,
+    CommandValidationError,
     ControlServerTransport,
     KoheronController,
     SequencerCompileError,
     SequencerSchema,
     SequencerTransferError,
+    UnknownCommandError,
     compile_sequence,
     validate_sequence_image,
 )
@@ -38,6 +41,42 @@ CONTROLLER_REPLIES = {
     "sequ 0": "0",
     "sequ 1": "1",
 }
+
+
+def test_ctl200_sequencer_command_metadata_and_wire_values():
+    uart = QuerySerial({
+        **CONTROLLER_REPLIES,
+        "IDN?": "Koheron,CTL200-2-B-400-HV,4946,V1.2",
+        "version": "V1.2",
+        "help": CONTROLLER_REPLIES["help"] + "\nseqstat r x\nseqerr r x",
+        "seqstat": "000C8E72",
+        "seqerr": "10",
+        "sequ": "1",
+    })
+    ctl = KoheronController(transport=uart.transport, firmware="v1", model="CTL200")
+
+    for name in ("seqstat", "seqerr"):
+        info = ctl.command_info(name)
+        assert info.type == "R" and info.format == "x"
+        with pytest.raises(CommandAccessError):
+            ctl.set(name, 0)
+    assert ctl.get("seqstat") == 0x000C8E72
+    assert ctl.get("seqerr") == 0x10
+    assert ctl.get("sequ") == 1
+    with pytest.raises(CommandValidationError):
+        ctl.set("sequ", 2)
+    ctl.set("sequ", 0)
+    assert uart.sent_lines[-4:] == ["seqstat", "seqerr", "sequ", "sequ 0"]
+
+
+def test_sequencer_metadata_requires_firmware_support():
+    uart = QuerySerial(CONTROLLER_REPLIES)
+    ctl = KoheronController(transport=uart.transport, firmware="v1", model="CTL300E")
+
+    assert ctl.command_info("sequ").writable
+    for name in ("seqstat", "seqerr", "seqrun", "seqauto"):
+        with pytest.raises(UnknownCommandError):
+            ctl.command_info(name)
 
 
 def _damaged_image(source, schema, offset, replacement):

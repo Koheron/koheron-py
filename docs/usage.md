@@ -336,7 +336,7 @@ with KoheronController(
 `sequencer_schema()` returns the captured schema, `compile_sequence()` compiles
 without transferring, and `upload_sequence(..., start=True)` requests a start only
 after all 32 user-memory pages have been read back successfully. Firmware loads
-the program asynchronously after accepting that request; read `seqstat` to check
+the program asynchronously after accepting that request. Use `ctl.get("seqstat")` to check
 its execution state. Upload requires a direct serial transport with user-memory
 page access. Standalone
 `compile_sequence(source, fmtlist, fmtseq)` and `validate_sequence_image()` are

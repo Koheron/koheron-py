@@ -37,6 +37,22 @@ commands:
   format: x
   min: 0
   max: 4294967295
+- command: sequ
+  description: Sequencer enable state
+  type: R/W
+  format: u
+  min: 0
+  max: 1
+  flags:
+  - boolean
+- command: seqstat
+  description: Sequencer execution status
+  type: R
+  format: x
+- command: seqerr
+  description: Sequencer error diagnostics
+  type: R
+  format: x
 - command: tecerr
   description: TEC error diagnostics (clr clears history only)
   type: R/W

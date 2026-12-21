@@ -176,7 +176,9 @@ koheron schema control --json
 
 `diagnose` reports the local desktop version when package metadata is available,
 searched directories and the last ten likely problems with supporting events
-and advice. Each event's version comes from the log and may differ from the
+and advice. It skips duplicate notification copies in older logs and uses
+recorded network errors to distinguish name resolution, connection refusal
+and timeouts. Use `logs` to see the original events. Each event's version comes from the log and may differ from the
 local installation. With exported logs the installation belongs to this computer.
 
 `logs` returns the last 20 events by default. Change the count with `--limit`.

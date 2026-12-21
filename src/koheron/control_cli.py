@@ -54,7 +54,7 @@ def logs(directory: Path | None, errors: bool, contains: str, context: int, limi
 @click.option("--json", "as_json", is_flag=True, help="Emit structured JSON.")
 def diagnose(directory: Path | None, limit: int, as_json: bool) -> None:
     """Explain recent warnings and failures using local log evidence."""
-    report = control_logs.read_logs(directory, limit, True, "", 3)
+    report = control_logs.read_logs(directory, limit, True, "", 3, summarize=True)
     report["installed_version"] = control_logs.installed_version()
     for event in report["events"]:
         event["advice"] = control_logs.explain(event)

@@ -14,6 +14,10 @@ from typing import Any
 _ENTRY = re.compile(r"^\[(\d{4}-\d\d-\d\dT[\d:.]+Z)\] (.*)")
 _HEADER = re.compile(r"^\[(trace|info|warning|error)\] \[(electron|node) (\S+) pid=(\d{1,12})\] (.*)")
 _FAILURE = re.compile(r"\b(failed|failure|error(?! list)|exception|unhandled|denied|timed out|EACCES|EBUSY)\b", re.I)
+_NOTIFICATION = re.compile(
+    r"^(?:\[Main\]\s+\[Notifications\] (?:Sending (?:queued )?toast to device manager|"
+    r"Queued toast until device manager is ready): |\[Renderer\] Notification toast received )(.+)$"
+)
 _VERSION = re.compile(r"^\[Main\]\s+Current version: ([\w.+-]+)")
 _START = re.compile(r"^\[Main\]\s+Update firmware to (\S+) for (\S+) SN(\S+) @ (.+)")
 _ROM = "[CM3SerialDownload] Device data: "
@@ -105,20 +109,32 @@ def _entries(path: Path) -> Iterator[Event]:
             yield item
 
 
-def _matches(path: Path, errors: bool, contains: str, context: int) -> Iterator[Event]:
+def _matches(path: Path, errors: bool, contains: str, context: int, summarize: bool) -> Iterator[Event]:
+    # Older builds echo a failure through both the notification queue and renderer.
+    recent: deque[str] = deque(maxlen=10)
     previous: deque[Event] = deque(maxlen=context)
     for event in _entries(path):
         level = event["level"]
-        problem = level in ("warning", "error") or (level is None and _FAILURE.search(event["message"]))
+        problem = level in ("warning", "error") or (
+            level is None and not event["message"].startswith("[Main]     HttpServer: Add location ")
+            and _FAILURE.search(event["message"])
+        )
+        if summarize and level is None:
+            toast = _NOTIFICATION.match(event["message"])
+            message = toast[1] if toast else event["message"].removeprefix("[Main]").lstrip()
+            if toast and message in recent:
+                continue
+            recent.append(message)
         if (not errors or problem) and contains in event["message"].casefold():
             yield {**event, "context": list(previous)}
         previous.append(event)
 
 
-def read_logs(directory: Path | None, limit: int, errors: bool, contains: str, context: int) -> Event:
+def read_logs(directory: Path | None, limit: int, errors: bool, contains: str, context: int,
+              *, summarize: bool = False) -> Event:
     directories = [directory] if directory else default_dirs()
     paths = sorted(p for d in directories for p in d.glob("main-*.log") if not p.is_symlink() and p.is_file())
-    matches = (item for path in paths for item in _matches(path, errors, contains.casefold(), context))
+    matches = (item for path in paths for item in _matches(path, errors, contains.casefold(), context, summarize))
     recent = heapq.nlargest(limit, enumerate(matches), key=lambda pair: (pair[1]["time"], pair[0]))
     return {"directories": list(map(str, directories)), "files": len(paths),
             "events": [item for _, item in reversed(recent)]}
@@ -128,6 +144,9 @@ def explain(event: Event) -> str:
     """Only give specific advice when the recorded evidence supports it."""
     message = event["message"]
     rom = event.get("upload", {}).get("rom", {})
+    if "cleanup could not be verified" in message or "power-off could not be verified" in message:
+        return ("The device state is uncertain. Check power, boot mode and connected loads before recovery. "
+                "Review the original operation and cleanup errors separately.")
     if "Unexpected ROM bootloader identity" in message:
         if event["version"] == "5.3.0" and rom.get("memorySize") == 256:
             return ("Control 5.3.0 expected 128 KiB and rejected a loader reporting 256 KiB before erase. "
@@ -139,6 +158,12 @@ def explain(event: Event) -> str:
         return "Check your account's access to the named device or file."
     if re.search(r"\b(EBUSY|port busy|resource busy)\b", message, re.I):
         return "Check which application owns the port before trying another connection."
+    if re.search(r"\b(ENOTFOUND|EAI_AGAIN)\b", message):
+        return "Name resolution failed. Check the configured hostname and DNS on the Control computer."
+    if "ECONNREFUSED" in message:
+        return "The connection was refused. Check that the remote service is listening on the configured port."
+    if "ETIMEDOUT" in message or "UND_ERR_CONNECT_TIMEOUT" in message:
+        return "The connection timed out. Check the target address and network reachability."
     if "fetch failed" in message.lower():
         return "Check the configured server address, port and availability."
     return "Review the preceding events in this file for the first failure."

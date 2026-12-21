@@ -32,6 +32,9 @@ def report(runner, command, *args):
 
 
 def test_identify_legacy_failure_and_distinguish_installed_version(tmp_path, runner):
+    (tmp_path / "main-2026-12-20.log").write_text(
+        "[2026-12-20T14:32:10.000Z] [Main]     HttpServer: Add location /log/console/error\n"
+    )
     log = tmp_path / "main-2026-12-21.1.log"
     log.write_text(
         '[2026-12-21T14:32:10.000Z] [Main]     Current version: 5.3.0, Available version: 5.3.1\n'
@@ -92,3 +95,37 @@ def test_incomplete_event_and_terminal_control_characters(runner, tmp_path):
     assert report(runner, "diagnose")["events"][0]["upload"] == {}
     result = runner.invoke(cli, ["control", "logs"], color=True)
     assert result.exit_code == 0 and "\x1b" not in result.stdout
+
+
+def test_summary_omits_only_duplicate_notifications(tmp_path, runner):
+    messages = [
+        "[Main]     fetch failed for remote",
+        "[Main]     [Notifications] Queued toast until device manager is ready: fetch failed for remote",
+        "[Main]     [Notifications] Sending queued toast to device manager: fetch failed for remote",
+        "[Renderer] Notification toast received fetch failed for remote",
+        "[Main]     fetch failed for remote",
+        "[Renderer] Notification toast received fetch failed for another server",
+    ]
+    (tmp_path / "main-test.log").write_text("".join(
+        f"[2026-12-21T14:35:10.00{i}Z] {message}\n" for i, message in enumerate(messages)
+    ))
+    summary = report(runner, "diagnose")["events"]
+    assert [entry["line"] for entry in summary] == [1, 5, 6]
+    assert [entry["line"] for entry in summary[1]["context"]] == [1]
+    assert len(report(runner, "logs", "--errors")["events"]) == 6
+
+
+@pytest.mark.parametrize(("cause", "advice"), [
+    ("ENOTFOUND", "Name resolution"),
+    ("EAI_AGAIN", "Name resolution"),
+    ("ECONNREFUSED", "refused"),
+    ("ETIMEDOUT", "timed out"),
+    ("UND_ERR_CONNECT_TIMEOUT", "timed out"),
+    ("cleanup could not be verified | caused by Error: EACCES", "device state is uncertain"),
+])
+def test_explain_nested_failures(tmp_path, runner, cause, advice):
+    (tmp_path / "main-test.log").write_text(
+        f"[2026-12-21T14:35:10.000Z] [error] [node 5.3.1 pid=1] [Main]     Failed | caused by Error: {cause}\n"
+    )
+    event, = report(runner, "diagnose")["events"]
+    assert advice in event["advice"]

@@ -8,6 +8,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .errors import IpcRejectedError
+
 if TYPE_CHECKING:
     from .ipc import WebSocketIpcClient
 
@@ -17,7 +19,7 @@ class ControlFirmwareUpload:
 
     Preparation validates/stages the file and releases application acquisition.
     For a manual adapter, enter the bootloader after preparation and before
-    upload(). Exiting the context discards the staged file. A start request is
+    upload(). Cleanup discards the file once the upload is inactive. A start request is
     never automatically replayed after a timeout or lost connection.
     """
 
@@ -37,6 +39,8 @@ class ControlFirmwareUpload:
         self.device: dict[str, Any] = {}
         self.session: dict[str, Any] | None = None
         self._started = False
+        self._start_unknown = False
+        self._session_cancellation = False
         self._closed = False
         try:
             result = self._invoke("firmware:begin-file", {"fileName": source.name, "size": len(raw)})
@@ -82,7 +86,7 @@ class ControlFirmwareUpload:
             raise RuntimeError(f"Invalid Control firmware response: {command}")
         error = result.get("error")
         if error and not (allow_unsigned and error == "No Signature"):
-            raise RuntimeError(f"Control firmware operation failed: {error}")
+            raise IpcRejectedError(f"Control firmware operation failed: {error}")
         return result
 
     def upload(
@@ -95,15 +99,20 @@ class ControlFirmwareUpload:
             raise RuntimeError("This firmware upload has already started or closed")
         self._started = True
         deadline = time.monotonic() + timeout
-        result = self._invoke(
-            "firmware:start-upload",
-            {
-                "fwPath": self.file_id,
-                "port": self.device["com"],
-                "serialNumber": self.device["serial"],
-                "allowNotSigned": self.device.get("allowNotSigned", False),
-            },
-        )
+        self._start_unknown = True
+        try:
+            result = self._invoke(
+                "firmware:start-upload",
+                {
+                    "fwPath": self.file_id,
+                    "port": self.device["com"],
+                    "serialNumber": self.device["serial"],
+                    "allowNotSigned": self.device.get("allowNotSigned", False),
+                },
+            )
+        except IpcRejectedError:
+            self._start_unknown = False
+            raise
         session = result.get("session")
         if (
             not isinstance(session, dict)
@@ -113,9 +122,12 @@ class ControlFirmwareUpload:
             or int(session["id"]) != session["id"]
         ):
             raise RuntimeError("Control returned no upload session")
+        self._start_unknown = False
+        self._session_cancellation = result.get("sessionCancellation") is True
         identity = session["id"]
         while True:
             if session.get("id") != identity:
+                self.session = None
                 raise RuntimeError("Control firmware upload session changed")
             self.session = session
             update = session.get("progress")
@@ -133,24 +145,42 @@ class ControlFirmwareUpload:
             if status != "uploading":
                 raise RuntimeError("Invalid Control firmware upload status")
             if time.monotonic() >= deadline:
+                if not self._session_cancellation:
+                    raise TimeoutError("Control firmware upload timed out; inspect the active upload in Control")
                 raise TimeoutError("Control firmware upload timed out; cancellation and cleanup are required")
             time.sleep(min(0.1, max(0, deadline - time.monotonic())))
             session = self._invoke("firmware:upload-state")
 
     def cancel(self) -> None:
         """Ask the server to cancel and finish its serial cleanup before returning."""
-        if self._started and self.session is None:
+        if self._start_unknown:
             raise RuntimeError("Control upload start outcome is unknown; inspect the server before further operations")
-        if self.session is not None and self.session.get("status") == "uploading":
-            identity = self.session["id"]
-            self._invoke("firmware:cancel-upload")
-            self.session = self._invoke("firmware:upload-state")
-            if self.session.get("id") != identity or self.session.get("status") not in (
-                "cancelled",
-                "completed",
-                "failed",
-            ):
+        if self.session is None or self.session.get("status") != "uploading":
+            return
+        identity = self.session["id"]
+        accepted = False
+        if self._session_cancellation:
+            try:
+                result = self._invoke("firmware:cancel-upload-session", {"sessionId": identity, "fileId": self.file_id})
+                accepted = result.get("ok") is True
+            except IpcRejectedError:
+                # The upload may have finished between the last poll and cancellation.
+                pass
+        # Native Control acknowledges the request before serial cleanup finishes.
+        deadline = time.monotonic() + 10
+        while True:
+            state = self._invoke("firmware:upload-state")
+            if state.get("id") != identity:
+                self.session = None
+                raise RuntimeError("Control firmware upload session changed")
+            if state.get("status") in ("cancelled", "completed", "failed"):
+                self.session = state
+                return
+            if not self._session_cancellation:
+                raise RuntimeError("Control lacks session-specific cancellation; inspect the upload in Control")
+            if not accepted or state.get("status") != "uploading" or time.monotonic() >= deadline:
                 raise RuntimeError("Control firmware cancellation has not completed")
+            time.sleep(0.1)
 
     def close(self) -> None:
         if not self._closed:

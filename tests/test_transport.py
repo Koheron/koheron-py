@@ -471,3 +471,19 @@ def test_connect_by_serial_through_control_uses_known_devices_only(monkeypatch):
     assert [name for name, data in ipc.calls] == [
         "ws:client-id", "devices:list-all", "ws:client-id", "serial-port:read-command", "serial-port:read-command",
     ]
+
+
+def test_recovery_stops_on_continuous_input_and_retries_before_next_write():
+    serial = MockSerial([])
+    transport = PySerialTransport("ignored", serial_instance=serial)
+    transport.send_no_reply("reset")
+    serial.replies.extend(b"x" * 100000)
+    with pytest.raises(TransportError, match="recover"):
+        transport.query("rtact")
+    assert serial.replies
+    assert serial.written == [b"reset\r\n"]
+    assert transport._desynchronized
+    serial.replies.clear()
+    serial.reply_on_write.append(b"rtact\r\n24.0\r\n>>")
+    assert transport.query("rtact") == "24.0"
+    assert serial.written == [b"reset\r\n", b"rtact\r\n"]

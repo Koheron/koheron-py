@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .control_firmware import ControlFirmwareUpload
+from .errors import IpcRejectedError
 from .status_config import StatusConfigDecoder
 
 _logger = logging.getLogger(__name__)
@@ -122,7 +123,7 @@ class WebSocketIpcClient:
             raise ConnectionError(f"Control IPC connection lost during: {command}") from request.error
         result = request.result
         if isinstance(result, dict) and result.get("ok") is False:
-            raise RuntimeError(f"Control IPC rejected {command}: {result}")
+            raise IpcRejectedError(f"Control IPC rejected {command}: {result}")
         if command == "ws:client-id":
             with self._connection_lock:
                 if socket is not self._socket:

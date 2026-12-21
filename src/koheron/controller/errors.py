@@ -59,3 +59,7 @@ class SequencerCompileError(SequencerError):
 
 class SequencerTransferError(SequencerError):
     """Sequencer image transfer or verification failure."""
+
+
+class IpcRejectedError(RuntimeError):
+    """Control explicitly rejected an IPC operation."""

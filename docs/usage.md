@@ -277,7 +277,10 @@ write does not establish whether the board applied it. Inspect the setting or
 device state before deciding whether to issue another write.
 
 After a serial timeout, the transport drains stale input before the next
-transaction. This recovery does not resend the failed command. The timeout is
+transaction. If input keeps arriving, recovery stops after 256 reads or two
+seconds, allowing the current read to finish. It raises `TransportError` without
+writing the next command. A later call tries to drain the input again.
+Recovery never resends the failed command. The timeout is
 not a deadline for an entire script or a sequence of retry attempts.
 
 ## Binary status
@@ -538,9 +541,12 @@ your site's access and update procedures. The server manages any connected XTB30
 
 Files are limited to 1 MiB. Unsigned images require explicit
 `allow_unsigned=True`; invalid signatures are always rejected. Closing the
-context cancels a known active session and discards its staged file. A failed or
-uncertain start is never retried automatically. If the start response is lost,
-inspect the server before attempting another operation.
+context discards the staged file after completion or an explicit start rejection.
+If the upload is still active, the SDK requests cancellation only when Control
+supports checking the session and staged file together. With older servers,
+an interrupted upload may continue. Inspect its status in Control before
+attempting another operation. Do the same if the start response is lost.
+The SDK never retries a start automatically.
 
 ## XTB300 adapter discovery
 

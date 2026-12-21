@@ -34,6 +34,13 @@ Run `koheron doctor` to list ports. The installed guides include Python
 examples for serial boards (`koheron docs controller`) and FPGA instruments
 (`koheron docs ethernet`).
 
+## Diagnose Control offline
+
+Run `koheron control diagnose` to investigate recent failures, or
+`koheron control logs --errors --context 5 --json` for machine-readable
+excerpts. Both read local files without connecting to a board. Review
+device identifiers, addresses and paths before sharing.
+
 ## Upgrading from 0.24.0
 
 Version 1.0 requires Python 3.10 or later. Existing imports for

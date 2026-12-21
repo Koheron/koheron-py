@@ -93,6 +93,10 @@ to see which commands the firmware supports, their units and access modes.
 
 ## Troubleshoot a connection
 
+For a Control failure, start with [`koheron control diagnose`](docs/cli.md#diagnose-control-offline).
+Use `koheron control logs --errors --context 5 --json` for log excerpts.
+These commands work offline. Review identifiers and paths before sharing.
+
 | Symptom | Next step |
 | --- | --- |
 | `koheron` command unavailable | Activate the environment used for installation and run `python -m pip show koheron`. |

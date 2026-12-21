@@ -40,6 +40,7 @@ GUIDES = {
 
         More help
           koheron docs controller   Python reads, writes and Koheron Control
+          koheron control diagnose  Local Control failures and advice, offline
           koheron docs live         Interactive workspace and terminal
           koheron docs ethernet     FPGA instruments
           koheron schema --json     CLI parameters and output formats
@@ -53,6 +54,11 @@ GUIDES = {
         Connect by serial number with KoheronController.connect("12345", model="CTL200").
         This probes local ports at 115200 and 460800 baud. Add ports=["COM3", "COM5"]
         to limit the search or server="localhost" to use only Control's known devices.
+
+        Read local Control logs without connecting to any hardware or server:
+          koheron control diagnose --json
+          koheron control logs --errors --context 5
+        Review logs for sensitive data before sharing.
 
         Inspect installed profiles offline. Use a base model and v0 or v1.
           koheron controller profile --json

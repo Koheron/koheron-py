@@ -17,7 +17,7 @@ with KoheronController("/dev/ttyUSB0", baudrate=460800, firmware="v1") as ctl:
     image = ctl.compile_sequence(source)              # No memory write
     print(image.instructions, len(image.data))
     ctl.upload_sequence(image, start=True)             # Write, verify, request start
-    print(ctl.command("seqstat"))                       # Current firmware status
+    print(f"{ctl.get('seqstat'):08X}")                  # Current firmware status
 ```
 
 `KoheronController` captures `fmtlist` and `fmtseq` from the connected board for
@@ -42,10 +42,16 @@ first status still reflects the previous state. `seqerr` gives sequencer error
 diagnostics. A start request can succeed even if loading later fails.
 
 ```python
-status = int(ctl.command("seqstat"), 16)
+status = ctl.get("seqstat")
+diagnostics = ctl.get("seqerr")
 state = status & 0xF
 program_loaded = bool(status & 0x40)
 ```
+
+On boards that list these commands in firmware help, both reads return integers
+decoded from hexadecimal. Use `ctl.get("sequ")` to check the enable state
+and `ctl.set("sequ", 0)` to stop execution. Stopping does not reset the last
+setpoint. Read back the enable state to confirm the board accepted the change.
 
 For offline compilation, save complete `fmtlist` and `fmtseq` command replies,
 including their final four-digit CRC lines:

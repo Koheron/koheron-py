@@ -7,6 +7,9 @@ commands:
 - err
 - errclr
 - errmsk
+- sequ
+- seqstat
+- seqerr
 - tecerr
 - lasererr
 - model

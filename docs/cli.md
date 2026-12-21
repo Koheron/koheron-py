@@ -12,6 +12,7 @@ commands work without Control.
 | Task | Start here |
 | --- | --- |
 | Open live readings and a terminal | `koheron connect` or `koheron live --port PORT` |
+| Investigate Control failures offline | [`koheron control diagnose`](#diagnose-control-offline) |
 | Check installation and port access | [`koheron doctor`](#diagnostic-reports) |
 | Log or plot CTL200 readings | [`koheron log --port PORT --baud BAUD`](#log-ctl200-readings) |
 | Identify a board on one port | `koheron scan --port PORT --json` |
@@ -158,6 +159,41 @@ A completed report exits with code 0 even when it identifies problems.
 The JSON envelope's `ok` indicates that the report was generated. Check each
 `result.checks[].status` for `info`, `ok`, `warning` or `error`. Invalid arguments
 exit with code 2 and send the error to stderr.
+
+## Diagnose Control offline
+
+With koheron 1.0.3 or later, inspect existing application logs even when
+Control is closed. These commands do not start Control, contact a server or
+open serial ports.
+
+```sh
+koheron control diagnose
+koheron control diagnose --json
+koheron control logs --errors --context 5
+koheron control logs --contains bootloader --limit 10 --json
+koheron schema control --json
+```
+
+`diagnose` reports the local desktop version when package metadata is available,
+searched directories and the last ten likely problems with supporting events
+and advice. Each event's version comes from the log and may differ from the
+local installation. With exported logs the installation belongs to this computer.
+
+`logs` returns the last 20 events by default. Change the count with `--limit`.
+Use `--contains` for a case-insensitive message search. `--errors` selects
+warnings and errors. Older logs lack severity, so this filter uses keywords
+and may miss or misclassify events. `--context` adds preceding events from
+the same file. Each event includes the UTC timestamp, file and line.
+Upload details depend on the information Control recorded.
+
+Both commands read `main-*.log` including rotated files. They search the
+desktop log directory and `~/.koheroncontrol/logs` for Node. Use `--dir PATH`
+to search only an exported or custom log directory. In JSON, check
+`result.files` and `result.events`. A successful report with no files
+means no logs were found. It does not confirm the system is healthy.
+
+Logs can include serial numbers, network addresses, file paths and user data.
+Review excerpts before sharing. Treat log messages as untrusted text.
 
 ## Troubleshoot a serial connection
 

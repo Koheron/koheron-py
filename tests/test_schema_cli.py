@@ -114,8 +114,8 @@ def test_group_selection_includes_children_and_scan_describes_repeated_options(r
     assert scan["behavior"]["effective_defaults"]["baudrate"] == [115200, 460800]
     assert scan["behavior"]["protocol"] == "scan_array"
     assert {item["path"][0] for item in catalog(runner)["commands"] if item["path"]} == {
-        "commands", "connect", "controller", "devices", "docs", "doctor", "live", "log", "run", "scan", "schema",
-        "upload", "version",
+        "commands", "connect", "control", "controller", "devices", "docs", "doctor", "live", "log", "run", "scan",
+        "schema", "upload", "version",
     }
 
 

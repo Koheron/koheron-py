@@ -6,6 +6,7 @@ from typing import TypedDict
 
 import click
 
+from .control_cli import control
 from .controller_cli import controller
 from .docs_cli import docs
 from .doctor_cli import doctor
@@ -33,6 +34,7 @@ class KoheronGroup(click.Group):
                      if (command := self.get_command(ctx, name)) is not None and not command.hidden}
         sections = (
             ("Serial boards", ("connect", "live", "log", "scan", "doctor", "controller")),
+            ("Koheron Control", ("control",)),
             ("FPGA instruments", ("devices", "commands", "upload", "run")),
             ("Reference", ("docs", "schema", "version")),
             ("Other commands", tuple(remaining)),
@@ -136,5 +138,6 @@ cli.add_command(scan)
 cli.add_command(doctor)
 cli.add_command(log)
 cli.add_command(controller)
+cli.add_command(control)
 cli.add_command(schema)
 cli.add_command(docs)

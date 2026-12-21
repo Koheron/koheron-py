@@ -65,6 +65,18 @@ PROTOCOLS = {
     "text": {"success_schema": None, "error_schema": None, "notes": ["No JSON output contract."]},
 }
 
+CONTROL_ENTRY = object_schema({
+    "file": TEXT, "line": {"type": "integer"}, "time": TEXT, "level": NULLABLE_TEXT,
+    "version": NULLABLE_TEXT, "message": TEXT, "runtime": TEXT, "pid": {"type": "integer"},
+    "upload": object_schema({
+        "serial": TEXT, "model": TEXT, "port": TEXT, "target": TEXT, "session": {"type": "integer"},
+        "mode": TEXT, "event": TEXT, "stage": TEXT, "reason": TEXT, "rom": {"type": "object"},
+    }, required=[]),
+}, required=["file", "line", "time", "level", "version", "message"])
+CONTROL_EVENT = {**CONTROL_ENTRY["properties"], "context": array_schema(CONTROL_ENTRY)}
+CONTROL_REQUIRED = [*CONTROL_ENTRY["required"], "context"]
+CONTROL_REPORT = {"directories": array_schema(TEXT), "files": {"type": "integer"}}
+
 # Paths are relative to the koheron executable. Signatures are always obtained
 # from Click; this table supplies semantics that the parser cannot infer.
 CONTRACTS: dict[tuple[str, ...], dict[str, Any]] = {
@@ -112,6 +124,25 @@ CONTRACTS: dict[tuple[str, ...], dict[str, Any]] = {
             "A direct connection checks the serial number when supplied. Control always checks it.",
             "--plot requires Matplotlib and an interactive desktop backend.",
         ],
+    },
+    ("control",): {
+        "connection": "none", "effect": "depends_on_subcommand", "protocol": "text",
+        "notes": ["Read local Koheron Control logs offline. No serial or server connection."],
+    },
+    ("control", "logs"): {
+        "connection": "none", "effect": "inspect", "protocol": "envelope_v1",
+        "result_schema": object_schema({
+            **CONTROL_REPORT, "events": array_schema(object_schema(CONTROL_EVENT, CONTROL_REQUIRED)),
+        }),
+        "notes": ["Messages may include device identifiers and paths. Review before sharing."],
+    },
+    ("control", "diagnose"): {
+        "connection": "none", "effect": "inspect", "protocol": "envelope_v1",
+        "result_schema": object_schema({
+            **CONTROL_REPORT, "installed_version": NULLABLE_TEXT,
+            "events": array_schema(object_schema({**CONTROL_EVENT, "advice": TEXT}, [*CONTROL_REQUIRED, "advice"])),
+        }),
+        "notes": ["Inspect events for advice. A successful report may contain failures or no logs."],
     },
     ("doctor",): {
         "connection": "optional", "effect": "inspect", "protocol": "envelope_v1",

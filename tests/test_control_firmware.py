@@ -10,6 +10,10 @@ class FirmwareSocket(FakeSocket):
     def __init__(self, *, error=None, status="completed", broken_start=False):
         super().__init__()
         self.body = ""
+        self.start_error = None
+        self.cancel_status = "cancelled"
+        self.session_cancellation = True
+        self.active_id = 7
         self.error, self.status, self.broken_start = error, status, broken_start
 
     def send(self, text):
@@ -29,18 +33,22 @@ class FirmwareSocket(FakeSocket):
             response = {"serial": "10002", "com": "/dev/pts/1", "filePath": "opaque-file"}
         elif route in ("firmware:start-upload", "firmware:upload-state"):
             state = {
-                "id": 7,
+                "id": self.active_id,
                 "status": self.status,
                 "progress": {"stage": "Done", "progress": 100, "errors": [], "done": self.status == "completed"},
             }
             if route == "firmware:start-upload":
                 if self.broken_start:
                     raise OSError("connection lost after start")
-                response = {"session": state}
+                response = self.start_error or {"session": state}
+                if self.session_cancellation:
+                    response["sessionCancellation"] = True
             else:
                 response = state
-        elif route == "firmware:cancel-upload":
-            self.status = "cancelled"
+        elif route == "firmware:cancel-upload-session":
+            assert data == {"sessionId": self.active_id, "fileId": "opaque-file"}
+            self.status = self.cancel_status
+            response = {"ok": self.status == "cancelled"}
         self.messages.put(json.dumps({"requestId": request["requestId"], "data": response}))
 
 
@@ -91,7 +99,8 @@ def test_timeout_cancels_and_discards_without_restarting(monkeypatch, tmp_path):
                 upload.upload(timeout=0.01)
         routes = [m["cmdName"] for m in socket.sent]
         assert routes.count("firmware:start-upload") == 1
-        assert "firmware:cancel-upload" in routes
+        assert routes.count("firmware:cancel-upload-session") == 1
+        assert "firmware:cancel-upload" not in routes
         assert routes[-1] == "firmware:discard-file"
     finally:
         ipc.close()
@@ -113,3 +122,53 @@ def test_uncertain_start_is_never_replayed(monkeypatch, tmp_path):
         assert sum(m["cmdName"] == "firmware:start-upload" for m in socket.sent) == 1
     finally:
         ipc.close()
+
+
+@pytest.mark.parametrize("reply", [{"error": "port mismatch"}, {"ok": False, "error": "port mismatch"}])
+def test_rejected_start_releases_staging_slot(monkeypatch, tmp_path, reply):
+    socket = FirmwareSocket()
+    socket.start_error = reply
+    ipc, _ = make_client(monkeypatch, socket)
+    with ControlClient(ipc) as control, control.prepare_firmware(image(tmp_path), "10002") as upload:
+        with pytest.raises(RuntimeError, match="port mismatch"):
+            upload.upload()
+        with pytest.raises(RuntimeError, match="already"):
+            upload.upload()
+    assert [m["cmdName"] for m in socket.sent][-2:] == ["firmware:start-upload", "firmware:discard-file"]
+
+
+def test_replaced_session_is_never_cancelled(monkeypatch, tmp_path):
+    socket = FirmwareSocket(status="uploading")
+    ipc, _ = make_client(monkeypatch, socket)
+    with ControlClient(ipc) as control, pytest.raises(RuntimeError, match="session changed"):
+        with control.prepare_firmware(image(tmp_path), "10002") as upload:
+            upload.upload(progress=lambda _: setattr(socket, "active_id", 8))
+    assert not any("cancel" in m["cmdName"] for m in socket.sent)
+    assert socket.sent[-1]["cmdName"] == "firmware:discard-file"
+
+
+def test_legacy_control_never_receives_global_cancel(monkeypatch, tmp_path):
+    socket = FirmwareSocket(status="uploading")
+    socket.session_cancellation = False
+    ipc, _ = make_client(monkeypatch, socket)
+    with ControlClient(ipc) as control:
+        upload = control.prepare_firmware(image(tmp_path), "10002")
+        with pytest.raises(TimeoutError):
+            upload.upload(timeout=0.01)
+        with pytest.raises(RuntimeError, match="inspect"):
+            upload.close()
+        assert not any("cancel" in m["cmdName"] or "discard" in m["cmdName"] for m in socket.sent)
+        socket.status = "completed"
+        upload.close()
+        assert socket.sent[-1]["cmdName"] == "firmware:discard-file"
+
+
+def test_completion_racing_cancellation_still_releases_file(monkeypatch, tmp_path):
+    socket = FirmwareSocket(status="uploading")
+    socket.cancel_status = "completed"
+    ipc, _ = make_client(monkeypatch, socket)
+    with ControlClient(ipc) as control, control.prepare_firmware(image(tmp_path), "10002") as upload:
+        with pytest.raises(TimeoutError):
+            upload.upload(timeout=0.01)
+    assert upload.session["status"] == "completed"
+    assert socket.sent[-1]["cmdName"] == "firmware:discard-file"

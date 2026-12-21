@@ -224,10 +224,16 @@ class PySerialTransport:
         if not self._desynchronized:
             return
         try:
-            while True:
+            # Bound both fast continuous streams and slow partial reads.
+            deadline = time.monotonic() + 2
+            for _ in range(256):
                 raw = self._serial.read(256)
                 if raw in {b"", ""}:
                     break
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Serial input did not become idle")
+            else:
+                raise TimeoutError("Serial recovery read limit reached")
             reset = getattr(self._serial, "reset_input_buffer", None)
             if callable(reset):
                 reset()

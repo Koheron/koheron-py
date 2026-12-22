@@ -7,6 +7,13 @@ commands:
 - err
 - errclr
 - errmsk
+- bdid
+- muxon
+- usrmode
+- ecrc
+- profiler
+- tms
+- regs
 - sequ
 - seqstat
 - seqerr
@@ -15,13 +22,7 @@ commands:
 - serial
 - tboard
 - userdata
-- command: version
-  description: Firmware version
-  type: R
-  unit: null
-  default: v0.2
-  min: null
-  max: null
+- version
 - save
 - command: ain
   description: "Analog input voltage"
@@ -59,12 +60,13 @@ commands:
   flags:
   - sequencer
 - command: ilaser
-  description: "Laser current"
+  description: Laser current (channel 0 or both channels)
   unit: mA
   type: R/W
   format: f
   flags:
   - sequencer
+  - optional_pair
   min: '0.0'
   max: ilmax
 - command: ilmax

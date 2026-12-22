@@ -151,3 +151,13 @@ Typed aliases add compile-time checks:
 | `AND`, `OR`, `XOR`, `NOT`, `TST` | All typed operands have the same integer or `BOOL` type |
 | `FSET`, `FTOL`, and other `F` arithmetic/comparison forms | Typed operands are `FLOAT32` |
 | `RD`, `WR`, `WRI` | Raw field and command formats determine how bits are interpreted |
+
+## Registers
+
+Read all 16 sequencer registers with `ctl.get("regs")` or read one with
+`ctl.regs(index)`. Python uses integer indices 0 through 15 and unsigned
+32-bit words. The SDK handles hexadecimal encoding on the wire.
+
+A write changes live sequencer state. With execution stopped and advanced
+write access enabled, use `ctl.set("regs", (index, word))`. The SDK checks
+the returned word against the requested value. This does not save settings.

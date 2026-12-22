@@ -71,8 +71,8 @@ command list, so only commands implemented by that exact firmware are
 enabled. Live access cannot grant reading or writing that the packaged public
 profile does not allow. The profile supplies numeric limits and flags such as
 `boolean` and `sequencer`. The board supplies the current wire format.
-Units and descriptions are carried by the packaged V1 metadata, verified against
-the public V1.0-rc58 firmware API definitions. They are shared by the live REPL
+Units and descriptions are carried by the packaged V1 metadata, checked against
+the V1.2 firmware catalog. They are shared by the live REPL
 workspace, the controller CLI, and the Python API without rescaling returned
 values. Units remain product-specific: for example, `kprop` is expressed in V/°C
 on CTL200 and A/°C on HTC200.
@@ -92,6 +92,7 @@ Metadata-based reads convert scalar responses using their selected format:
 | `u` | `int` parsed from integer wire text |
 | `x` | `int` parsed from hexadecimal wire text |
 | `s` | `str` |
+| `Q` | Unsigned 64-bit decimal text decoded as `int` |
 
 Multi-value formats and binary protocols use their corresponding helpers; see
 the [controller guide](usage.md). Use `actual_serial` for identity text rather
@@ -116,3 +117,30 @@ with `ctl.get("lckon")`.
 automatically persist it. The raw `command()` method sends native syntax without
 metadata validation. The `retry_safe` metadata flag applies only to explicitly
 classified observations; see [timeouts and retries](usage.md#timeouts-and-retries).
+
+## V1 commands with multiple values
+
+Use a tuple with `set()` when a write takes two arguments. The equivalent
+command methods accept separate positional arguments. Check the connected
+board's limits before changing a setpoint.
+
+| Board | Read | Write |
+| --- | --- | --- |
+| DRV800 | `ctl.get("ilaser")` returns all eight setpoints. `ctl.ilaser(channel)` reads one. | `ctl.set("ilaser", (channel, current_ma))` selects channel 1 through 8. |
+| CTL300E | `ctl.get("ilaser")` returns both setpoints. | `ctl.set("ilaser", (ma0, ma1))` sets both. A single number sets channel 0 only. |
+| TEC200 | `ctl.get("vdrop")` returns the PNP and NPN drops in volts. | `ctl.set("vdrop", (pnp_v, npn_v))` requires both values. |
+
+The SDK rejects a single value for DRV800 current and TEC200 voltage-drop
+writes before sending a command. Read back the setting to confirm the board
+accepted it. A current setpoint does not measure delivered current.
+
+On TEC200, `ctl.get("agstat")` returns seven integers followed by six floats.
+The current feedback age at index 6 is an integer number of milliseconds.
+
+## V1 diagnostics
+
+Use `ctl.get("tms")` for integer uptime in milliseconds, `ctl.get("ecrc")` for
+the EEPROM configuration CRC as an integer, and `ctl.get("profiler")` for the
+multiline timing report. The SDK exposes `bdid`, `muxon` and `usrmode` as
+read-only so ordinary settings edits cannot change communication or access mode.
+See [sequencer registers](sequencer.md#registers) for register access.

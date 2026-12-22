@@ -7,6 +7,13 @@ commands:
 - err
 - errclr
 - errmsk
+- bdid
+- muxon
+- usrmode
+- ecrc
+- profiler
+- tms
+- regs
 - sequ
 - seqstat
 - seqerr
@@ -14,6 +21,7 @@ commands:
 - model
 - serial
 - command: tboard
+  format: f
   description: Board temperature
   type: R
   unit: °C
@@ -124,7 +132,8 @@ commands:
 - vdauto
 - vdfac
 - command: vdrop
-  description: "H-bridge voltage drop"
+  description: H-bridge voltage drops (PNP, NPN)
+  flags: [pair]
   unit: V
   type: R/W
   format: f

@@ -7,6 +7,13 @@ commands:
 - err
 - errclr
 - errmsk
+- bdid
+- muxon
+- usrmode
+- ecrc
+- profiler
+- tms
+- regs
 - sequ
 - seqstat
 - seqerr
@@ -16,13 +23,7 @@ commands:
 - serial
 - tboard
 - userdata
-- command: version
-  description: Firmware version
-  type: R
-  unit: null
-  default: v0.2
-  min: null
-  max: null
+- version
 - save
 - ain
 - ibus
@@ -51,7 +52,8 @@ commands:
 - ldelay
 - ntccal
 - command: pfet
-  description: "FET selection"
+  description: FET power dissipation
+  unit: mW
   type: R
   format: f
   max: '3000.0'

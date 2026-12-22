@@ -37,6 +37,37 @@ commands:
   format: x
   min: 0
   max: 4294967295
+- command: bdid
+  description: Board ID for UART multiplexing
+  type: R
+  format: u
+- command: muxon
+  description: UART multiplexing mode
+  type: R
+  format: u
+- command: usrmode
+  description: User access mode
+  type: R
+  format: u
+- command: ecrc
+  description: Stored EEPROM configuration CRC
+  type: R
+  format: x
+- command: profiler
+  description: Execution time report
+  type: R
+  format: s
+- command: tms
+  description: Time since startup
+  type: R
+  format: Q
+  unit: ms
+- command: regs
+  description: Sequencer registers (write an index and a 32-bit word)
+  type: R/W
+  format: x
+  flags:
+  - register_value
 - command: sequ
   description: Sequencer enable state
   type: R/W
@@ -152,6 +183,7 @@ commands:
   min: '10'
   max: '100000'
 - command: model
+  format: s
   description: Return the board model
   type: R
   unit: null
@@ -200,6 +232,7 @@ commands:
   min: rtmin
   max: rtmax
 - command: save
+  format: x
   description: Save configuration in internal memory (no argument)
   type: W
   unit: null
@@ -207,6 +240,7 @@ commands:
   min: null
   max: null
 - command: serial
+  format: u
   description: Return the serial number
   type: R
   unit: null
@@ -334,6 +368,7 @@ commands:
   min: '0.0'
   max: '100.0'
 - command: userdata
+  format: s
   description: Read the user data
   type: R
   unit: null
@@ -361,10 +396,10 @@ commands:
   min: '1.0'
   max: '10.0'
 - command: version
+  format: s
   description: Firmware version
   type: R
   unit: null
-  default: v0.1
   min: null
   max: null
 - command: vlaser

@@ -8,11 +8,19 @@ commands:
 - err
 - errclr
 - errmsk
+- bdid
+- muxon
+- usrmode
+- ecrc
+- profiler
+- tms
+- regs
 - sequ
 - seqstat
 - seqerr
 - tecerr
 - command: model
+  format: s
   retry_safe: true
   description: Return the board model
   type: R
@@ -21,6 +29,7 @@ commands:
   min: null
   max: null
 - command: serial
+  format: u
   retry_safe: true
   description: Return the serial number
   type: R
@@ -37,11 +46,11 @@ commands:
   values: null
 - userdata
 - command: version
+  format: s
   retry_safe: true
   description: Firmware version
   type: R
   unit: null
-  default: v0.17
   values: null
 - save
 - command: ain1

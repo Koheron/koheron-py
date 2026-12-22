@@ -39,6 +39,18 @@ from .serial_adapter import SerialAdapterInfo, detect_serial_adapter
 from .transport import ControlServerTransport, Transport
 
 
+def _bounded_integer(value: object, label: str, low: int, high: int) -> int:
+    if isinstance(value, int) and not isinstance(value, bool) and low <= value <= high:
+        return value
+    raise CommandValidationError(f"{label} must be an integer from {low} to {high}")
+
+
+def _selector(info: CommandInfo, value: object) -> str:
+    if "register_value" in info.flags:
+        return format(_bounded_integer(value, "Register index", 0, 15), "X")
+    return str(_bounded_integer(value, "Channel", 1, 8))
+
+
 @dataclass(frozen=True)
 class FirmwareInfo:
     """Identification returned by a controller's common commands."""
@@ -262,7 +274,10 @@ class KoheronController(_MetadataClientMixin):
             raise UnknownCommandError(f"Command {name!r} is not defined for {self._product}")
         if not info.writable:
             raise CommandAccessError(f"Command {name!r} is read-only")
-        self.command(name, self._format_value(info, value))
+        if info.accepts_pair:
+            self._write_command(name, value)
+        else:
+            self.command(name, self._format_value(info, value))
 
     def save(self) -> str:
         """Persist the current public configuration in EEPROM."""
@@ -408,12 +423,40 @@ class KoheronController(_MetadataClientMixin):
         except UnknownCommandError:
             return None
 
-    def _parse_response(self, name: str, response: str) -> Any:
+    def _parse_response(self, name: str, response: str, *, selected: bool = False) -> Any:
         value = response.strip()
         tokens = value.split()
         info = self._command_info(name)
         if info is not None and info.format == "s":
             return value
+        if info is not None and "register_value" in info.flags:
+            if len(tokens) != (1 if selected else 16) or not all(re.fullmatch(r"[a-fA-F0-9]{8}", t) for t in tokens):
+                raise TransportError(f"Invalid sequencer register data: {value!r}")
+            words = tuple(int(t, 16) for t in tokens)
+            return words[0] if selected else words
+        if info is not None and info.accepts_pair:
+            # DRV800 returns every channel for a bare query and one value for
+            # a selected channel. Both CTL300E and TEC200 always reply in pairs.
+            count = (1 if selected else 8) if "channel_value" in info.flags else 2
+            try:
+                if len(tokens) != count:
+                    raise ValueError
+                values = tuple(map(float, tokens))
+            except ValueError as exc:
+                raise TransportError(f"Expected {count} numeric values for {name!r}, received {value!r}") from exc
+            return values[0] if count == 1 else values
+        if info is not None and info.format == "Q":
+            if not re.fullmatch(r"[0-9]{1,20}", value) or int(value) >= 2**64:
+                raise TransportError(f"Command {name!r} returned invalid uint64 data: {value!r}")
+            return int(value)
+        if self._product == "TEC200" and self._firmware != 0 and name == "agstat":
+            # Flags, counts and the 64-bit age must not round through float.
+            try:
+                if len(tokens) != 13:
+                    raise ValueError
+                return tuple(map(int, tokens[:7])) + tuple(map(float, tokens[7:]))
+            except ValueError as exc:
+                raise TransportError(f"Invalid TEC status: {value!r}") from exc
         if len(tokens) > 1:
             try:
                 return tuple(float(token) for token in tokens)
@@ -439,6 +482,9 @@ class KoheronController(_MetadataClientMixin):
     def _read_command(self, name: str, *args: object) -> Any:
         info = self._command_info(name)
         if args and info is not None:
+            if len(args) == 1 and ("register_value" in info.flags or "channel_value" in info.flags):
+                reply = self.command(name, _selector(info, args[0]))
+                return self._parse_response(name, reply, selected=True)
             if info.writable:
                 return self._write_command(name, *args)
             # Read arguments select averaging or a DRV800 measurement channel.
@@ -446,18 +492,38 @@ class KoheronController(_MetadataClientMixin):
                 raise CommandAccessError(f"Command {name!r} is read-only")
         return self._parse_response(name, self.command(name, *args))
 
+    def _write_arguments(self, info: CommandInfo, args: tuple[object, ...]) -> tuple[object, ...]:
+        if info.accepts_pair:
+            if len(args) == 1 and isinstance(args[0], (tuple, list)):
+                args = tuple(args[0])
+            elif len(args) == 1 and "optional_pair" in info.flags:
+                return (self._format_value(info, args[0]),)
+            if len(args) != 2:
+                raise CommandValidationError(f"{info.command} expects two values: {info.description}")
+            if "register_value" in info.flags:
+                word = _bounded_integer(args[1], "Register word", 0, 0xFFFFFFFF)
+                return _selector(info, args[0]), f"{word:08X}"
+            if "channel_value" in info.flags:
+                return _selector(info, args[0]), self._format_value(info, args[1])
+            return tuple(self._format_value(info, value) for value in args)
+        if info.format in {"f", "u", "x"} or info.is_bool:
+            if len(args) != 1:
+                raise TypeError(f"{info.command} expects exactly one value")
+            return (self._format_value(info, args[0]),)
+        return args
+
     def _write_command(self, name: str, *args: object) -> Any:
         info = self._command_info(name)
         if info is None:
             raise UnknownCommandError(f"Command {name!r} is not defined for {self._product}")
         if not info.writable:
             raise CommandAccessError(f"Command {name!r} is read-only")
-        if info.format in {"f", "u", "x"} or info.is_bool:
-            if len(args) != 1:
-                raise TypeError(f"{name} expects exactly one value")
-            args = (self._format_value(info, args[0]),)
-        response = self.command(name, *args)
-        return self._parse_response(name, response)
+        wire = self._write_arguments(info, args)
+        response = self.command(name, *wire)
+        result = self._parse_response(name, response, selected=True)
+        if "register_value" in info.flags and result != int(str(wire[1]), 16):
+            raise TransportError("Sequencer register readback did not match the requested word")
+        return result
 
     def __getattr__(self, name: str) -> Callable[..., Any]:
         def invoke(operation: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:

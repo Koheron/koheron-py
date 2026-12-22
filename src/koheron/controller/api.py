@@ -50,6 +50,10 @@ class CommandInfo:
         return "boolean" in self.flags
 
     @property
+    def accepts_pair(self) -> bool:
+        return bool({"pair", "optional_pair", "channel_value", "register_value"}.intersection(self.flags))
+
+    @property
     def is_raw_binary(self) -> bool:
         return "binary" in self.flags or (self.format in {"b"} or (self.format or "").endswith("b"))
 

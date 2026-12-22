@@ -12,6 +12,8 @@ def is_boolean(info: CommandInfo) -> bool:
 
 
 def editable(info: CommandInfo) -> bool:
+    if info.accepts_pair:
+        return False
     return info.readable and info.writable and (is_boolean(info) or info.format in {"f", "u"})
 
 

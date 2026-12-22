@@ -85,6 +85,23 @@ examples, option names, defaults, and units against the implementation when
 editing them. Keep runnable examples in [`examples/`](../examples/README.md)
 consistent with the guides.
 
+## Firmware catalog check
+
+The standard tests check the installed profiles without a firmware checkout.
+When a V1 firmware checkout is available, generate its catalog in a dedicated
+build directory and run the cross-check from the SDK root:
+
+```sh
+(cd ../firmware && .venv/bin/python -m tools.build.generate_api_yml --catalog-dir build/sdk-api)
+KOHERON_FIRMWARE_CATALOG=../firmware/build/sdk-api .venv/bin/python -m pytest tests/test_firmware_catalog.py
+```
+
+The check compares product and command coverage, access, formats, units,
+declared bounds and sequencer eligibility. Protocol commands and deliberate
+SDK access restrictions are listed in the test. Review each new discrepancy
+against the firmware handler and test the serial exchange before changing
+an exception.
+
 ## Serial recovery and retries
 
 ASCII CLI replies must contain the matching command echo and terminating prompt.

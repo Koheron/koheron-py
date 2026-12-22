@@ -14,12 +14,20 @@ commands:
   format: x
 - errclr
 - errmsk
+- bdid
+- muxon
+- usrmode
+- ecrc
+- profiler
+- tms
+- regs
 - sequ
 - seqstat
 - seqerr
 - model
 - serial
 - command: tboard
+  format: f
   description: Board temperature
   type: R
   unit: °C
@@ -27,17 +35,12 @@ commands:
   min: null
   max: null
 - userdata
-- command: version
-  description: Firmware version
-  type: R
-  unit: null
-  default: v0.5
-  min: null
-  max: null
+- version
 - save
 - ibus
 - command: ilaser
-  description: "Laser current by channel"
+  description: Laser current (channel 1 to 8, current in mA)
+  flags: [channel_value]
   unit: mA
   type: R/W
   format: f
@@ -66,6 +69,8 @@ commands:
   max: '100000'
 - command: modgain
   description: "Laser current modulation-gain mask"
+  min: 0
+  max: 255
   type: R/W
   format: u
 - vbus

@@ -60,17 +60,19 @@ def controller(
 
 
 def _metadata(info: CommandInfo) -> dict[str, Any]:
+    operations = []
+    if info.readable and not info.is_raw_binary:
+        if info.format in {"f", "u", "x", "s", "Q"} or info.command == "agstat":
+            operations.append("get")
+        if info.writable and info.format in {"f", "u", "x"}:
+            operations.append("set")
     return {
         "command": info.command, "access": info.type, "format": info.format,
         "description": info.description,
         "unit": info.unit,
         "default": info.default, "min": info.min, "max": info.max,
         "retry_safe": info.retry_safe,
-        "operations": (
-            (["get"] if info.readable and not info.is_raw_binary and info.format in {"f", "u", "x", "s"} else [])
-            + (["set"] if info.readable and info.writable and not info.is_raw_binary
-               and info.format in {"f", "u", "x"} else [])
-        ),
+        "operations": operations,
     }
 
 
